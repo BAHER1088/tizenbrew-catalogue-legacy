@@ -179,6 +179,43 @@ h2 { font-size: 0.95rem; margin: 0.6rem 0 0.5rem; color: #aab3c5; font-weight: 6
   .offline .details p, .offline .note, .offline .note .package, .offline .btn, .offline .details ul { font-size: 1.15rem; }
 }
 
+.brand small {color:#89caff; font-size:.65rem; font-weight:600; vertical-align:middle;}
+.tab {font-size:.76rem; padding:.35rem .67rem; margin-right:.22rem;}
+.lang {color:#93ddfc;}
+.collection-wrap {height:100%;}
+.chips {margin:0 -.08rem; flex-wrap:nowrap; justify-content:space-between;}
+.chip {padding:.28rem .49rem; margin:0; font-size:.665rem; white-space:nowrap;}
+.chip.active {background:#c2e8ff; color:#101928; border-color:#c2e8ff;}
+.chip.focused {color:#101928; background:#ffcc33;}
+.countline {font-size:.61rem; margin:.55rem .1rem .4rem; height:.94rem; color:#b7c9de;}
+.total {float:right; color:#d8e6f6; font-weight:bold;}
+#collection {height:calc(100% - 3.35rem); padding-top:.42rem; margin-top:-.35rem; padding-bottom:.5rem;}
+.mono.guide {background:#b48cff;}
+.badge.guide {color:#cfb2ff;}
+.badge.compat {color:#87dbcd;}
+.badge {font-size:.535rem;}
+.card .summary {font-size:.65rem; color:#c8d3e2;}
+.card .summary[dir=rtl] {text-align:right; font-size:.76rem;}
+.card .name {word-break:break-word; min-width:0;}
+.card.focused {transform:none;}
+.details .main h1 {font-size:1.48rem;}
+.details .main {padding-bottom:.45rem;}
+.facts dd {overflow-wrap:break-word; word-break:normal; word-wrap:break-word;}
+.facts {font-size:.59rem;}
+.facts dt {color:#94d6f9;}
+.note .package {font-size:.8rem;}
+.btn {padding:.48rem .8rem; font-size:.72rem;}
+.hint {font-size:.59rem;}
+@media (max-aspect-ratio:4/3) {
+  .offline .chips {flex-wrap:wrap;}
+  .offline .chip {font-size:.86rem;}
+  .offline #collection {height:calc(100% - 5.8rem);}
+}
+
+#collection .card {min-height:7.76rem;}
+.facts a {color:#e0ebfc; text-decoration:underline;}
+.facts a:hover {color:#ffcc33;}
+
 </style>
 </head>
 <body>
@@ -191,7 +228,7 @@ window.onerror = function (message, file, line) {
 </script>
 <div id="app">
   <header class="top">
-    <div class="brand">App Catalogue</div>
+    <div class="brand">App Catalogue <small>v1.1.0</small></div>
     <nav class="tabs" id="tabs"></nav>
     <div class="conn" id="conn" aria-live="polite"></div>
   </header>
@@ -215,8 +252,8 @@ window.onerror = function (message, file, line) {
   );
   // Tizen app id: <10-char package id>.<name>, or reverse-DNS for native packages.
   var APP_ID_RE = /^[A-Za-z0-9]{1,30}(?:\.[A-Za-z0-9_-]{1,60}){1,4}$/;
-  var KINDS = ['module', 'standalone', 'unavailable'];
-  var STATUSES = ['verified', 'pending', 'upstream', 'unverified', 'unsupported'];
+  var KINDS = ['module', 'standalone', 'guide', 'unavailable'];
+  var STATUSES = ['verified', 'pending', 'trial', 'upstream', 'unverified', 'unsupported'];
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
   var URL_RE = /^https:\/\/[^\s<>"']+$/;
 
@@ -288,8 +325,9 @@ window.onerror = function (message, file, line) {
           if (seenModules[key]) err(w, 'duplicate moduleId');
           seenModules[key] = true;
         }
+        if (a.addable && a.compatibility.status === 'unverified' && a.group !== 'reference') err(w, 'unknown target');
         if (a.appId !== undefined) err(w, 'module must not have appId');
-        if (a.addable && ['verified', 'pending'].indexOf(a.compatibility && a.compatibility.status) === -1) err(w, 'only verified/pending modules may be addable');
+        if (a.addable && ['verified', 'pending', 'trial', 'unverified'].indexOf(a.compatibility && a.compatibility.status) === -1) err(w, 'ineligible module status');
       } else {
         if (a.moduleId !== undefined) err(w, 'only modules have moduleId');
         if (a.addable) err(w, 'only modules can be addable');
@@ -315,195 +353,1840 @@ window.onerror = function (message, file, line) {
 </script>
 <script>
 /* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
-window.TBCAT_BUILD = {"version":"1.0.1"};
+window.TBCAT_BUILD = {"version":"1.1.0"};
 window.TBCAT_DATA = {
  "schema": 1,
- "checked": "2026-10-25",
+ "checked": "2026-12-27",
  "categories": [
   {
    "id": "video",
    "name": "Video"
   },
   {
+   "id": "live",
+   "name": "Live TV"
+  },
+  {
    "id": "media",
-   "name": "Your media"
-  },
-  {
-   "id": "games",
-   "name": "Game streaming"
-  },
-  {
-   "id": "cast",
-   "name": "Casting"
+   "name": "Media"
   },
   {
    "id": "web",
    "name": "Web"
+  },
+  {
+   "id": "cast",
+   "name": "Cast"
+  },
+  {
+   "id": "games",
+   "name": "Games"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "tools",
+   "name": "Tools"
   }
  ],
  "apps": [
   {
-   "id": "tizentube",
-   "name": "TizenTube",
-   "kind": "module",
-   "moduleId": "npm/@foxreis/tizentube",
+   "id": "kai",
+   "name": "Stremio Kai",
    "category": "video",
-   "summary": "YouTube without ads or sponsor segments.",
-   "description": "Loads the YouTube TV site and changes it with a script: ads removed, SponsorBlock skipping, extra settings. It is a TizenBrew site modification, so it runs inside TizenBrew.",
+   "summary": "Arabic and English Stremio client with a release calendar.",
+   "ar": "مشغل ستريميو بالعربية والإنجليزية مع تقويم للإصدارات",
+   "description": "Use your Stremio account and authorised add-ons. The optional remote feature works over your local network.",
    "prerequisites": [],
-   "addable": true,
    "source": {
-    "repo": "https://github.com/reisxd/TizenTube",
-    "package": "https://www.npmjs.com/package/@foxreis/tizentube",
-    "licence": "GPL-3.0-only"
+    "repo": "https://github.com/ITzAkai/kai",
+    "licence": "GPL-3.0",
+    "package": "https://cdn.jsdelivr.net/gh/ITzAkai/kai/package.json"
    },
-   "version": "1.15.2",
+   "version": "1.2.0-tizen.1",
+   "kind": "module",
+   "moduleId": "gh/ITzAkai/kai",
+   "addable": true,
+   "group": "modules",
    "compatibility": {
     "status": "verified",
-    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5 before this catalogue existed."
+    "note": "Tested by the author on a 2017 UA65MU8500 with Tizen 3.0."
    }
   },
   {
    "id": "twizen",
    "name": "Twizen",
+   "category": "live",
+   "summary": "Browse Twitch streams, channels and replays.",
+   "ar": "مشاهدة البث المباشر والإعادات على تويتش",
+   "description": "Sign in for followed channels. If a stream stalls, try a lower quality. Choose one Twizen edition at a time.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://www.npmjs.com/package/@jjg0/twizen",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/@jjg0/twizen/package.json"
+   },
+   "version": "0.3.5",
    "kind": "module",
    "moduleId": "npm/@jjg0/twizen",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The player targets Tizen 3.0 and Chromium 47."
+   }
+  },
+  {
+   "id": "sofa",
+   "name": "Sofa Browser",
+   "category": "web",
+   "summary": "Browse with bookmarks, a keyboard and video controls.",
+   "ar": "متصفح بمفضّلة ولوحة مفاتيح وتحكم في الفيديو",
+   "description": "Best for simple pages. The separate movie integration needs the author's Mac companion. This does not upgrade the browser engine.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/BenjaminBerman99/tizen3-sofa-browser",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/BenjaminBerman99/tizen3-sofa-browser@v0.8.0/package.json"
+   },
+   "version": "0.8.0",
+   "kind": "module",
+   "moduleId": "gh/BenjaminBerman99/tizen3-sofa-browser@v0.8.0",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Built for the 2017 MU630D. Some website styling may be missing."
+   }
+  },
+  {
+   "id": "sacred",
+   "name": "Sacred Home",
+   "category": "home",
+   "summary": "Switch inputs or turn the screen into geometric artwork.",
+   "ar": "شاشة رئيسية بزخارف هندسية متحركة واختصارات للمداخل",
+   "description": "Open the ambient display with the yellow button. App shortcuts and input controls depend on the model.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/StrangeBoltz/sacred-home-tizen",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/StrangeBoltz/sacred-home-tizen@main/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/StrangeBoltz/sacred-home-tizen@main",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Designed for the 2017 MU800D and Chromium 47."
+   }
+  },
+  {
+   "id": "stremiok",
+   "name": "StremioK",
    "category": "video",
-   "summary": "A Twitch player built for the TV remote.",
-   "description": "Watch Twitch live streams and videos. A TizenBrew app module with its own small background service.",
-   "prerequisites": [
-    "A Twitch account is optional"
-   ],
-   "addable": true,
+   "summary": "Play personal libraries and Stremio sources.",
+   "ar": "تشغيل مكتبات الوسائط الشخصية ومصادر ستريميو",
+   "description": "Connect your own account or media server. Audio track switching needs the separate TV package. Some sources require a separate streaming server.",
+   "prerequisites": [],
    "source": {
-    "repo": "",
-    "package": "https://www.npmjs.com/package/@jjg0/twizen",
-    "licence": "MIT"
+    "repo": "https://github.com/Kepler75/StremioK",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/stremiok/package.json"
    },
-   "version": "0.3.3",
-   "compatibility": {
-    "status": "verified",
-    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5. The npm entry names no source repository."
-   }
-  },
-  {
-   "id": "jellyfin-glenlowland",
-   "name": "Jellyfin",
+   "version": "2.5.1",
    "kind": "module",
-   "moduleId": "npm/@glenlowland/jellyfin-tizen",
-   "category": "media",
-   "summary": "Jellyfin client: your own films, TV and music.",
-   "description": "The Jellyfin web client packaged as a TizenBrew app module. This build is no longer updated (last release November 2024); the Pindagus build below is maintained.",
-   "prerequisites": [
-    "A Jellyfin server on your network"
-   ],
+   "moduleId": "npm/stremiok",
    "addable": true,
-   "source": {
-    "repo": "https://github.com/GlenLowland/jellyfin-tizen-npm-publish",
-    "package": "https://www.npmjs.com/package/@glenlowland/jellyfin-tizen",
-    "licence": "Not declared in package.json (built from jellyfin-tizen and jellyfin-web)"
-   },
-   "version": "0.1.51",
-   "compatibility": {
-    "status": "verified",
-    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5."
-   }
-  },
-  {
-   "id": "jellyfin-pindagus",
-   "name": "Jellyfin (maintained build)",
-   "kind": "module",
-   "moduleId": "npm/@pindagus/jellyfin-tizenbrew",
-   "category": "media",
-   "summary": "Up-to-date Jellyfin client for TizenBrew.",
-   "description": "Jellyfin web 12.2 packaged for TizenBrew, updated regularly. Use this or the older build, not both.",
-   "prerequisites": [
-    "A Jellyfin server on your network"
-   ],
-   "addable": true,
-   "source": {
-    "repo": "https://github.com/Pindagus/jellyfin-tizenbrew",
-    "package": "https://www.npmjs.com/package/@pindagus/jellyfin-tizenbrew",
-    "licence": "MPL-2.0"
-   },
-   "version": "2.2.0",
+   "group": "modules",
    "compatibility": {
     "status": "pending",
-    "note": "Not yet opened on this TV."
+    "note": "The project specifically lists its npm edition for Tizen 3.0 through 6.0."
    }
   },
   {
-   "id": "moonfin-module",
-   "name": "Moonfin (TizenBrew)",
-   "kind": "module",
-   "moduleId": "gh/tenda96/moonfin-tizenbrew",
-   "category": "media",
-   "summary": "Moonfin, a modern Jellyfin and Emby client, as a module.",
-   "description": "Community repackaging of the official Moonfin Smart TV app as a TizenBrew module. Playback uses the browser player; the Samsung native player is not available in this build.",
-   "prerequisites": [
-    "A Jellyfin or Emby server on your network"
-   ],
-   "addable": true,
+   "id": "clearfeed",
+   "name": "ClearFeed TV",
+   "category": "video",
+   "summary": "Hide YouTube recommendations using word filters.",
+   "ar": "تصفية اقتراحات يوتيوب بالكلمات",
+   "description": "Set up filters in the module. Changes to the YouTube TV site can affect filtering. Use a trusted network for the helper.",
+   "prerequisites": [],
    "source": {
-    "repo": "https://github.com/tenda96/moonfin-tizenbrew",
-    "package": "https://cdn.jsdelivr.net/gh/tenda96/moonfin-tizenbrew/package.json",
-    "licence": "MIT (packaging); Moonfin is MPL-2.0"
+    "repo": "https://github.com/Qbxah88/Clearfeed",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/Qbxah88/Clearfeed/package.json"
    },
-   "version": "2.10.15",
+   "version": "1.5.2",
+   "kind": "module",
+   "moduleId": "gh/Qbxah88/Clearfeed",
+   "addable": true,
+   "group": "modules",
    "compatibility": {
     "status": "pending",
-    "note": "Not yet opened on this TV."
+    "note": "The project targets 2017 TVs and Chrome 47."
    }
   },
   {
-   "id": "moonfin-wgt",
-   "name": "Moonfin (standalone)",
+   "id": "tizencast",
+   "name": "TizenCast",
+   "category": "cast",
+   "summary": "Receive videos from an FCast sender on a trusted network.",
+   "ar": "استقبال الفيديو من تطبيقات إف كاست على الشبكة المنزلية",
+   "description": "Use an FCast-compatible sender. Any device on the same network may send playback commands. Use only on trusted private Wi-Fi.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/BlindeCode/TizenCast",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/BlindeCode/TizenCast/package.json"
+   },
+   "version": "0.7.0",
+   "kind": "module",
+   "moduleId": "gh/BlindeCode/TizenCast",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Designed for the older Tizen 3 and 4 engines. Some media formats need newer players."
+   }
+  },
+  {
+   "id": "brewdocs",
+   "name": "BrewDocs C47",
+   "category": "tools",
+   "summary": "Read TizenBrew guides and installation tips on your TV.",
+   "ar": "دليل استخدام تايزن برو وتثبيت التطبيقات",
+   "description": "Open this compatibility edition for the help pages. Individual apps mentioned in the guides have separate TV requirements.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/misbeliever/brewdocs-chromium47",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/misbeliever/brewdocs-chromium47@1.0.0-c47.1/package.json"
+   },
+   "version": "1.0.0-c47.1",
+   "kind": "module",
+   "moduleId": "gh/misbeliever/brewdocs-chromium47@1.0.0-c47.1",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Chromium 47 edition. The maintainer reports desktop checks only."
+   }
+  },
+  {
+   "id": "twizen-cc",
+   "name": "Twizen CC",
+   "category": "live",
+   "summary": "Twitch with closed captions when the channel supplies them.",
+   "ar": "تويتش مع عرض الترجمة المتاحة للقناة",
+   "description": "Use the CC button during playback. This alternative shares code with Twizen. Avoid running multiple editions together.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://www.npmjs.com/package/twizen-cc",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/twizen-cc/package.json"
+   },
+   "version": "0.3.5-cc.2",
+   "kind": "module",
+   "moduleId": "npm/twizen-cc",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Based on the Tizen 3.0 and Chromium 47 edition of Twizen."
+   }
+  },
+  {
+   "id": "smartube",
+   "name": "Smartube",
+   "category": "video",
+   "summary": "YouTube playback speed, Shorts controls and SponsorBlock.",
+   "ar": "التحكم في سرعة يوتيوب والمقاطع القصيرة",
+   "description": "A Portuguese-language YouTube extension. Optional SponsorBlock requests go to its external service. Website updates can affect playback.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/ripobh/smartube-tizen",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/ripobh/smartube-tizen/package.json"
+   },
+   "version": "1.1.0",
+   "kind": "module",
+   "moduleId": "gh/ripobh/smartube-tizen",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project covers Tizen 3+ and describes an ES5 build."
+   }
+  },
+  {
+   "id": "pc-mirror",
+   "name": "PC Mirror",
+   "category": "cast",
+   "summary": "See your computer screen on the TV, without audio.",
+   "ar": "عرض شاشة الكمبيوتر على التلفزيون بدون صوت",
+   "description": "Run the project's Python companion on your PC. Allow only the TV to receive the screen and close the companion when finished.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/muhammedmustafakurt/tizen-pc-mirror",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/muhammedmustafakurt/tizen-pc-mirror/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/muhammedmustafakurt/tizen-pc-mirror",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The developer targets Tizen 3.0. This is a low frame rate MJPEG viewer."
+   }
+  },
+  {
+   "id": "my-tv",
+   "name": "My TV",
+   "category": "media",
+   "summary": "Kenyan radio, a clock, photo frame and remote tester.",
+   "ar": "راديو كيني وساعة وإطار صور واختبار لأزرار الريموت",
+   "description": "Use the remote test screen to identify buttons. Radio stations need internet access and working stream URLs.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/bennhinn/my-tv-app",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/bennhinn/my-tv-app@main/package.json"
+   },
+   "version": "1.2.0",
+   "kind": "module",
+   "moduleId": "gh/bennhinn/my-tv-app@main",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The author accounts for the syntax limits of 2017 and 2018 TVs."
+   }
+  },
+  {
+   "id": "tvb",
+   "name": "TVB Browser",
+   "category": "web",
+   "summary": "Browse sites with a remote or send links from your phone.",
+   "ar": "تصفح المواقع وإرسال الروابط من الهاتف",
+   "description": "The optional phone controls use your network. Only enable them on trusted Wi-Fi. Complex sites may need a newer engine.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/tvbrew-mods/tvb",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/tvbrew-mods/tvb@v0.1.3/package.json"
+   },
+   "version": "0.1.3",
+   "kind": "module",
+   "moduleId": "gh/tvbrew-mods/tvb@v0.1.3",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Lists Tizen 3.0+, developed on Tizen 5.0."
+   }
+  },
+  {
+   "id": "tizenshield",
+   "name": "TizenShield",
+   "category": "web",
+   "summary": "Web browser with a remote cursor and full-screen playback.",
+   "ar": "متصفح بمؤشر للريموت ومشغل بملء الشاشة",
+   "description": "Try lightweight pages first. Site compatibility still depends on the TV engine and filters can affect page layout.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/jiljam/TizenShield",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/jiljam/TizenShield/package.json"
+   },
+   "version": "0.4.0",
+   "kind": "module",
+   "moduleId": "gh/jiljam/TizenShield",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Targets Chromium 47. The maintainer tested the build in desktop Chromium."
+   }
+  },
+  {
+   "id": "brewser",
+   "name": "Brewser",
+   "category": "web",
+   "summary": "A browser for simple sites on older Samsung TVs.",
+   "ar": "متصفح للمواقع البسيطة على التلفزيونات القديمة",
+   "description": "Try a lightweight website. Complex applications and newer video players may fail even if the page opens.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/node997/brewser",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/node997/brewser/package.json"
+   },
+   "version": "1.0.5",
+   "kind": "module",
+   "moduleId": "gh/node997/brewser",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The author lists limited support for 2017 TVs with Chromium 47."
+   }
+  },
+  {
+   "id": "tiktok",
+   "name": "TikTokTV",
+   "category": "video",
+   "summary": "Try public TikTok links in a German-language viewer.",
+   "ar": "عارض ألماني تجريبي لروابط تيك توك العامة",
+   "description": "An independent prototype. Supply a public video link or ID. Changes to the site can interrupt playback.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Bub1102/TikTokTV",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/Bub1102/TikTokTV/package.json"
+   },
+   "version": "0.2.1",
+   "kind": "module",
+   "moduleId": "gh/Bub1102/TikTokTV",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Experimental build for a 2017 MU6179. No guarantee of live playback."
+   }
+  },
+  {
+   "id": "anime",
+   "name": "TizenSama",
+   "category": "video",
+   "summary": "Browse a French-language anime catalogue with the remote.",
+   "ar": "فهرس أنمي باللغة الفرنسية يدعم الريموت",
+   "description": "Availability depends on third-party sites. Use sources you are authorised to access. The module uses the tagged interface.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/OxiWanV2/TizenSama",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/OxiWanV2/TizenSama@v1.4.6/package.json"
+   },
+   "version": "1.4.6",
+   "kind": "module",
+   "moduleId": "gh/OxiWanV2/TizenSama@v1.4.6",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Targets Chromium 47 and uses ES5 and flexbox."
+   }
+  },
+  {
+   "id": "my-anime",
+   "name": "My Anime",
+   "category": "video",
+   "summary": "Search an anime catalogue and browse episode lists.",
+   "ar": "البحث عن الأنمي وتصفح قوائم الحلقات",
+   "description": "A local TV helper retrieves listings. Third-party sites and playback formats may change. Use authorised sources only.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/AllanCFE/my-anime-tizenbrew",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/AllanCFE/my-anime-tizenbrew/package.json"
+   },
+   "version": "1.0.3",
+   "kind": "module",
+   "moduleId": "gh/AllanCFE/my-anime-tizenbrew",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Designed for a 2017 MU6100 on Tizen 3.0."
+   }
+  },
+  {
+   "id": "titra",
+   "name": "Titra Shqip",
+   "category": "video",
+   "summary": "Add an Albanian subtitle option to captioned YouTube videos.",
+   "ar": "إضافة الترجمة الألبانية لفيديوهات يوتيوب",
+   "description": "Only works on videos with captions. Translation uses an external service. The YouTube interface can change.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/berishaq/titra-shqip",
+    "licence": "GPL-3.0",
+    "package": "https://cdn.jsdelivr.net/gh/berishaq/titra-shqip/package.json"
+   },
+   "version": "1.2.1",
+   "kind": "module",
+   "moduleId": "gh/berishaq/titra-shqip",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Requires Tizen 3.0 or later according to the author."
+   }
+  },
+  {
+   "id": "lowlatency",
+   "name": "Twizen Low Latency",
+   "category": "live",
+   "summary": "A Twitch player tuned for less delay in live streams.",
+   "ar": "مشغل تويتش لتقليل تأخير البث المباشر",
+   "description": "This Twizen fork may buffer more on slow Wi-Fi. Use one Twizen variant at a time.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/dicsio100-dev/twizen-lowlatency",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/dicsio100-dev/twizen-lowlatency@v1/package.json"
+   },
+   "version": "0.3.5-ll.1",
+   "kind": "module",
+   "moduleId": "gh/dicsio100-dev/twizen-lowlatency@v1",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Based on the ES5 version of Twizen for Tizen 3.0."
+   }
+  },
+  {
+   "id": "twizen-de",
+   "name": "Twizen DE",
+   "category": "live",
+   "summary": "German Twitch interface with fixes for newer stream formats.",
+   "ar": "واجهة ألمانية لتويتش مع دعم صيغ بث إضافية",
+   "description": "This is an alternative to Twizen. The author includes playback adjustments for fragmented MP4 streams.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Dicti93/twizen-fix",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/Dicti93/twizen-fix@0/package.json"
+   },
+   "version": "0.8.3",
+   "kind": "module",
+   "moduleId": "gh/Dicti93/twizen-fix@0",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The maintainer specifically targets Tizen 3.0 and Chromium 47."
+   }
+  },
+  {
+   "id": "tvdeck",
+   "name": "TVDeck",
+   "category": "home",
+   "summary": "Organise TV shortcuts and edit the layout from a phone.",
+   "ar": "تنظيم اختصارات الشاشة وتعديلها من الهاتف",
+   "description": "Phone configuration starts a network service. Use trusted Wi-Fi. Background startup is optional.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/AtfastrSlushyMaker/tvdeck",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/AtfastrSlushyMaker/tvdeck/package.json"
+   },
+   "version": "0.2.2",
+   "kind": "module",
+   "moduleId": "gh/AtfastrSlushyMaker/tvdeck",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project accounts for the Node 4 runtime on Tizen 3.0."
+   }
+  },
+  {
+   "id": "inicio",
+   "name": "Inicio",
+   "category": "home",
+   "summary": "A Spanish home screen with shortcuts to apps and inputs.",
+   "ar": "شاشة رئيسية بالإسبانية للتطبيقات والمداخل",
+   "description": "Shortcuts depend on the apps and input names available on your TV. Check the layout before choosing automatic startup.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/sergiolanas-commits/inicio-tv",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/sergiolanas-commits/inicio-tv/package.json"
+   },
+   "version": "1.3.0",
+   "kind": "module",
+   "moduleId": "gh/sergiolanas-commits/inicio-tv",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Lists Tizen 3.0 as the minimum. Tested by the developer on 2018 and newer TVs."
+   }
+  },
+  {
+   "id": "glass",
+   "name": "Glass TV",
+   "category": "home",
+   "summary": "Norwegian launcher with translucent panels and app tiles.",
+   "ar": "واجهة نرويجية ببطاقات شفافة واختصارات للتطبيقات",
+   "description": "Some shortcuts may need adjustment for your region. Visual effects depend on the TV browser.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/tordensand/glass-tv",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/tordensand/glass-tv/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "gh/tordensand/glass-tv",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Author targets Samsung TVs from 2017 onwards."
+   }
+  },
+  {
+   "id": "jarvis",
+   "name": "Jarvis TV",
+   "category": "home",
+   "summary": "A custom home screen with a background helper.",
+   "ar": "شاشة رئيسية مخصصة مع خدمة تعمل في الخلفية",
+   "description": "Check app shortcuts before configuring the optional launcher behaviour. Do not enable more than one home launcher at startup.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/mwb05/jarvis-tv",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/mwb05/jarvis-tv/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "gh/mwb05/jarvis-tv",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Author lists 2017 and newer Samsung TVs with an ES5 interface."
+   }
+  },
+  {
+   "id": "tvhome",
+   "name": "TV Home",
+   "category": "home",
+   "summary": "A dark launcher for four TV apps with optional Home Assistant controls.",
+   "ar": "مشغل داكن لأربعة تطبيقات مع تحكم منزلي اختياري",
+   "description": "The preset shortcuts depend on installed apps. Power and input controls require your own Home Assistant configuration.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Tw1tchy0/tv-home",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/Tw1tchy0/tv-home@main/package.json"
+   },
+   "version": "1.13.0",
+   "kind": "module",
+   "moduleId": "gh/Tw1tchy0/tv-home@main",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Designed for a 2017 MU800D running Tizen 3.0."
+   }
+  },
+  {
+   "id": "smartthings",
+   "name": "SmartThings Dashboard",
+   "category": "tools",
+   "summary": "Check the state of connected SmartThings devices.",
+   "ar": "عرض حالة أجهزة المنزل المتصلة بسمارت ثينجز",
+   "description": "Needs a SmartThings access token. Review the app and permissions first. Keep tokens private and revoke them when finished.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/havocpsi-cpu/havocSmartBrew",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/havocpsi-cpu/havocSmartBrew/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/havocpsi-cpu/havocSmartBrew",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The author targets a 2017 MU6100 and Tizen 3.0."
+   }
+  },
+  {
+   "id": "kids",
+   "name": "TizenTubeKids",
+   "category": "video",
+   "summary": "Set a daily viewing limit for YouTube.",
+   "ar": "تحديد مدة مشاهدة يوتيوب يوميًا",
+   "description": "Applies inside this module only. It does not restrict other YouTube apps or provide content filtering.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://www.npmjs.com/package/@protguru/tizentubekids",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/@protguru/tizentubekids/package.json"
+   },
+   "version": "0.4.0",
+   "kind": "module",
+   "moduleId": "npm/@protguru/tizentubekids",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The extension passed a syntax check. The live YouTube interface may change."
+   }
+  },
+  {
+   "id": "karaoke",
+   "name": "Karaoke Music",
+   "category": "media",
+   "summary": "Follow synced lyrics while watching music videos.",
+   "ar": "متابعة كلمات الأغاني بالتزامن مع الفيديو",
+   "description": "Uses YouTube and LRCLIB. Timing and lyrics depend on the selected video and available data.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/UFO-CECH/tizen-karaoke",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/UFO-CECH/tizen-karaoke/package.json"
+   },
+   "version": "1.2.0",
+   "kind": "module",
+   "moduleId": "gh/UFO-CECH/tizen-karaoke",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The extension uses older JavaScript syntax. Video and lyric services are untested."
+   }
+  },
+  {
+   "id": "marten",
+   "name": "Marten TV",
+   "category": "media",
+   "summary": "Stream from your own Marten media server.",
+   "ar": "مشاهدة مكتبة الوسائط من خادم مارتن الخاص بك",
+   "description": "You need a working Marten server. The server supplies the interface and media.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://www.npmjs.com/package/marten-tizenbrew",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/marten-tizenbrew/package.json"
+   },
+   "version": "1.0.4",
+   "kind": "module",
+   "moduleId": "npm/marten-tizenbrew",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The loader uses older syntax. Your server also needs to support the 2017 browser."
+   }
+  },
+  {
+   "id": "tv-browser",
+   "name": "TV Browser",
+   "category": "web",
+   "summary": "Remote cursor, video finder and full-screen web playback.",
+   "ar": "متصفح يدعم مؤشر الريموت وتشغيل الفيديو بملء الشاشة",
+   "description": "The module opens a hosted page. Start with a lightweight site and avoid entering sensitive data in third-party browsers.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/christianheidorn/tv-app",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/christianheidorn/tv-app/package.json"
+   },
+   "version": "2.11.0",
+   "kind": "module",
+   "moduleId": "gh/christianheidorn/tv-app",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "Older syntax in the extension does not guarantee support for the hosted page."
+   }
+  },
+  {
+   "id": "tamil",
+   "name": "Tamil News",
+   "category": "live",
+   "summary": "Read daily Tamil headlines with your remote.",
+   "ar": "قراءة الأخبار اليومية بلغة التاميل باستخدام الريموت",
+   "description": "This reader fetches headlines over the internet. Font support depends on your TV region.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/5hanth/tamil-news-tv",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/5hanth/tamil-news-tv/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/5hanth/tamil-news-tv",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "Designed for an older engine and demonstrated on Tizen 4.0. Untested on 3.0."
+   }
+  },
+  {
+   "id": "twitch-alt",
+   "name": "Twitch Tizen",
+   "category": "live",
+   "summary": "A separate Twitch player with live channel browsing.",
+   "ar": "مشغل بديل لقنوات تويتش المباشرة",
+   "description": "Use this as an alternative to Twizen. Includes a local streaming helper.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/jodarell/twitch-tizen",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/jodarell/twitch-tizen@1/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "gh/jodarell/twitch-tizen@1",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The browser and service scripts use older syntax. Stream handling on this TV is unknown."
+   }
+  },
+  {
+   "id": "rutube",
+   "name": "TizenRuTube",
+   "category": "video",
+   "summary": "Browse Russian-language RuTube videos.",
+   "ar": "مشاهدة فيديوهات روتيوب باللغة الروسية",
+   "description": "Availability depends on your region. The remote website can change without a module update.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/twoodsone-ship-it/tizen-rutube",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/twoodsone-ship-it/tizen-rutube/package.json"
+   },
+   "version": "3.5.1",
+   "kind": "module",
+   "moduleId": "gh/twoodsone-ship-it/tizen-rutube",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The extension uses ES5. The live website was not tested on Tizen 3.0."
+   }
+  },
+  {
+   "id": "frigate-events",
+   "name": "Frigate Events",
+   "category": "tools",
+   "summary": "Browse camera events from Home Assistant and Frigate.",
+   "ar": "عرض أحداث كاميرات فريغيت عبر هوم أسيستنت",
+   "description": "Requires your own Home Assistant server and the Frigate integration. Review permissions before pairing.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://www.npmjs.com/package/tizenbrew-frigate-events",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/npm/tizenbrew-frigate-events/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "npm/tizenbrew-frigate-events",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The browser code passed an ES5 syntax check. Server compatibility is untested."
+   }
+  },
+  {
+   "id": "tb-home",
+   "name": "TizenBrew Home",
+   "category": "home",
+   "summary": "A simple German launcher for installed apps.",
+   "ar": "واجهة ألمانية مبسطة للتطبيقات المثبتة",
+   "description": "Check local app shortcuts before using this launcher as your start screen.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/FlorianKrull/tizenbrew-home",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/FlorianKrull/tizenbrew-home/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/FlorianKrull/tizenbrew-home",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The author used ES5 for a 2018 TV. No confirmed test on a 2017 model."
+   }
+  },
+  {
+   "id": "clean-home",
+   "name": "Clean Home",
+   "category": "home",
+   "summary": "A minimalist alternative home screen.",
+   "ar": "شاشة رئيسية بديلة بتصميم بسيط",
+   "description": "Shortcuts depend on the apps already present on your TV. Check them before choosing automatic startup.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/elr484/clean-home",
+    "licence": "See project terms",
+    "package": "https://cdn.jsdelivr.net/gh/elr484/clean-home/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "gh/elr484/clean-home",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The interface passed the syntax check. No published 2017 playback or launch test."
+   }
+  },
+  {
+   "id": "tv-dashboard",
+   "name": "TV Dashboard",
+   "category": "home",
+   "summary": "See the clock, weather, a photo backdrop and calendars.",
+   "ar": "عرض الساعة والطقس والصور والتقويم",
+   "description": "Optional setup uses a local web service. Use only on trusted Wi-Fi and keep calendar links private.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/brannon-pa/tv-dashboard",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/brannon-pa/tv-dashboard/package.json"
+   },
+   "version": "1.13.0",
+   "kind": "module",
+   "moduleId": "gh/brannon-pa/tv-dashboard",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "ES5 dashboard built for Tizen 4.0. Check individual widgets on 3.0."
+   }
+  },
+  {
+   "id": "jellylean",
+   "name": "JellyLean",
+   "category": "media",
+   "summary": "Lightweight Jellyfin client for an older TV.",
+   "ar": "مشغل خفيف لمكتبة جيلي فين على التلفزيونات القديمة",
+   "description": "Connect to your own Jellyfin server. The author tested a 2017 M5602 on Tizen 3.0.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/MaCHeaMaRoBi/JellyLean",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/MaCHeaMaRoBi/JellyLean/main/config.xml"
+   },
+   "version": "Manifest and guide",
    "kind": "standalone",
-   "appId": "MoonfinApp.moonfin",
-   "category": "media",
-   "summary": "Official Moonfin app for Samsung TVs.",
-   "description": "The official Moonfin Smart TV build, a Jellyfin and Emby client with Samsung's native player. It is a separate TV app, not a TizenBrew module.",
-   "prerequisites": [
-    "A Jellyfin or Emby server on your network",
-    "A PC to sign and install it once"
-   ],
+   "install": "Choose the JellyLean TV release and follow its signing instructions.",
    "addable": false,
-   "source": {
-    "repo": "https://github.com/Moonfin-Client/Smart-TV",
-    "package": "https://github.com/Moonfin-Client/Smart-TV/releases/tag/2.10.0 (Moonfin_Tizen_Regular_v2.10.0.wgt)",
-    "licence": "MPL-2.0"
-   },
-   "version": "2.10.0",
+   "group": "pc",
+   "appId": "jflean0001.JellyfinLean",
    "compatibility": {
-    "status": "upstream",
-    "note": "Upstream: Samsung Smart TVs 2017 and later. The release WGT is unsigned."
-   },
-   "install": "Sign Moonfin_Tizen_Regular_v2.10.0.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+    "status": "verified",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
   },
   {
-   "id": "moonlight",
-   "name": "Moonlight",
+   "id": "definitive",
+   "name": "DefinitiveTV",
+   "category": "live",
+   "summary": "Live TV, guide, movies and subtitles from M3U or Xtream.",
+   "ar": "بث مباشر ودليل برامج وترجمة لقوائم إم ثري يو وإكستريم",
+   "description": "Supply your own authorised playlist or subscription. Tested by the developer on a 2017 Samsung.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Lucjedi/DefinitiveTV",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/Lucjedi/DefinitiveTV/main/config.xml"
+   },
+   "version": "Manifest and guide",
    "kind": "standalone",
-   "appId": "MoonLightS.MoonlightWasm",
+   "install": "Find DefinitiveTV in Apps2Samsung or use the Tizen package in the project releases.",
+   "addable": false,
+   "group": "pc",
+   "appId": "DefTVApp01.DefinitiveTV",
+   "compatibility": {
+    "status": "verified",
+    "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "letters",
+   "name": "Letter Fishing TV",
    "category": "games",
-   "summary": "Stream games from your gaming PC.",
-   "description": "Moonlight game-streaming client for Samsung TVs. Plays games running on a PC with Sunshine (or NVIDIA GameStream). Pair a controller to the TV for play.",
-   "prerequisites": [
-    "A gaming PC running Sunshine on your network",
-    "A Bluetooth or USB controller"
-   ],
-   "addable": false,
+   "summary": "Catch letters using the remote in Arabic, English or French.",
+   "ar": "لعبة صيد الحروف بالعربية والإنجليزية والفرنسية",
+   "description": "Listen to each letter and select the matching fish with the remote. Designed for a 2017 MU6290.",
+   "prerequisites": [],
    "source": {
-    "repo": "https://github.com/brightcraft/moonlight-tizen",
-    "package": "https://github.com/brightcraft/moonlight-tizen/releases/tag/v1.19.0 (Moonlight.wgt)",
-    "licence": "GPL-3.0"
+    "repo": "https://github.com/Abdallah-Tah/letter_fish",
+    "licence": "See project terms",
+    "package": "https://raw.githubusercontent.com/Abdallah-Tah/letter_fish/main/config.xml"
    },
-   "version": "1.19.0",
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Build and sign the Tizen project on a computer, following the repository instructions.",
+   "addable": false,
+   "group": "pc",
+   "appId": "LtrFish001.LetterFishing",
    "compatibility": {
-    "status": "upstream",
-    "note": "Upstream: Tizen 5.5 or newer (2020 models onwards). Do not use Moonlight-ForceGM.wgt, which is for Tizen 9."
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 2.4 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "moonlight-nacl",
+   "name": "Moonlight NaCl",
+   "category": "games",
+   "summary": "Stream games from a PC with a compatible game server.",
+   "ar": "بث ألعاب الكمبيوتر إلى التلفزيون عبر الشبكة المنزلية",
+   "description": "This edition needs Native Client support, a game host such as Sunshine and a controller. Designed for Tizen 3.0 to 6.0.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/brornski/moonlight-samsung-tv",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/brornski/moonlight-samsung-tv/main/config.xml"
    },
-   "install": "Re-sign Moonlight.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Use the NaCl edition from this project. The separate WebAssembly edition requires newer TVs.",
+   "addable": false,
+   "group": "pc",
+   "appId": "ChqHQExU28.MoonlightNaCl",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "chiaki-tv",
+   "name": "Chiaki TV",
+   "category": "games",
+   "summary": "An experimental PS5 Remote Play client for older Samsungs.",
+   "ar": "تشغيل ألعاب بلايستيشن ٥ عن بُعد على التلفزيون",
+   "description": "The author tested a 2017 MU7400 with a PS5. Requires Native Client support, a phone for setup and your own console.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/MuratDugan/chiaki-tv",
+    "licence": "AGPL-3.0",
+    "package": "https://github.com/MuratDugan/chiaki-tv#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Use the project's computer installer and phone pairing guide. This is an independent prototype.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "verified",
+    "note": "The author describes a test on Tizen 3.0. Check the hardware requirements."
+   }
+  },
+  {
+   "id": "sendspin",
+   "name": "Sendspin Cinema",
+   "category": "media",
+   "summary": "Music Assistant playback with album artwork on the TV.",
+   "ar": "مشغل للموسيقى مع عرض أغلفة الألبومات",
+   "description": "Requires a compatible Sendspin server such as Music Assistant on your network.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/zonya/sendspin-cinema-tizen",
+    "licence": "See project terms",
+    "package": "https://raw.githubusercontent.com/zonya/sendspin-cinema-tizen/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Build and sign the widget from the project with Tizen Studio or the Tizen CLI.",
+   "addable": false,
+   "group": "pc",
+   "appId": "sendspin01.Cinema",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "twitch3",
+   "name": "SmartTV Twitch 3",
+   "category": "live",
+   "summary": "A dedicated Twitch client adapted for 2017 TVs.",
+   "ar": "مشغل تويتش مستقل لأجهزة سامسونج موديل ٢٠١٧",
+   "description": "This fork focuses on playback on older Samsung TVs. The author tested it on a 2017 MU8002.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/psulek/smarttv-twitch-tizen3",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/psulek/smarttv-twitch-tizen3/master/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the Tizen 3 fork's build and installation guide.",
+   "addable": false,
+   "group": "pc",
+   "appId": "flbtxFhd64.SmartTV",
+   "compatibility": {
+    "status": "verified",
+    "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "kick-lite",
+   "name": "Kick TV Lite",
+   "category": "live",
+   "summary": "Watch Kick channels with a choice of video quality.",
+   "ar": "مشاهدة قنوات كيك مع اختيار جودة الفيديو",
+   "description": "Choose the experimental Lite edition for Tizen 3.0. The main build has different requirements.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/corekill/kick-tv-tizen",
+    "licence": "See project terms",
+    "package": "https://github.com/corekill/kick-tv-tizen#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Get the Lite TV package from the project and follow its signing instructions.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "stremio-lite",
+   "name": "Stremio Lite",
+   "category": "video",
+   "summary": "Standalone Stremio client for older Samsung sets.",
+   "ar": "مشغل ستريميو مستقل للأجهزة القديمة",
+   "description": "This project's current release uses a separate TV package for native playback on 2017 TVs.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Ws3r211/stremio-lite-tizenbrew",
+    "licence": "MIT",
+    "package": "https://github.com/Ws3r211/stremio-lite-tizenbrew#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Use its current WGT release and PC installer. The project has moved away from its original module.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "nuvio",
+   "name": "Nuvio TV",
+   "category": "video",
+   "summary": "Browse your Nuvio library on a 2017 TV.",
+   "ar": "تصفح مكتبة نوفيو على التلفزيون",
+   "description": "Uses a legacy interface for older engines. Some source types require newer models. Use your own authorised media.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/NuvioMedia/NuvioTVSmart",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/NuvioMedia/NuvioTVSmart#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Follow the Samsung TV installation section. Choose the Tizen build.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "nuvio3",
+   "name": "Nuvio Lite",
+   "category": "video",
+   "summary": "An unofficial Nuvio client tailored to Chromium 47.",
+   "ar": "نسخة نوفيو خفيفة مخصصة لمتصفح التلفزيون القديم",
+   "description": "An alternative for 2017 Samsung TVs. Check the project for current account and supported source requirements.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/gbman54/nuvio-tizen3",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/gbman54/nuvio-tizen3/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Install the project's Nuvio Lite Tizen widget using its computer setup guide.",
+   "addable": false,
+   "group": "pc",
+   "appId": "nuvio12345.nuviolite",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "origin",
+   "name": "Stremio Origin 3",
+   "category": "video",
+   "summary": "An experimental Stremio Origin port for 2017 Samsung TVs.",
+   "ar": "نسخة تجريبية من ستريميو أوريجن لتلفزيونات ٢٠١٧",
+   "description": "Use a Stremio account and your own authorised sources. Compatibility depends on stream formats.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/jojoQI/stremio-origin-tizen3",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/jojoQI/stremio-origin-tizen3/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the Tizen 3 port's instructions to build or install the signed widget.",
+   "addable": false,
+   "group": "pc",
+   "appId": "OrgOrigT30.StremioOrigin",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "youtube-old",
+   "name": "TizenTube Old",
+   "category": "video",
+   "summary": "A separate YouTube TV package for 2017 to 2020 sets.",
+   "ar": "نسخة مستقلة من يوتيوب لأجهزة ٢٠١٧ إلى ٢٠٢٠",
+   "description": "This is a community fork. YouTube site changes can affect its features.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/whoisjayd/TizenTube",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/whoisjayd/TizenTube#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Select TizenTubeOld.wgt in Releases. Check the model and signing directions before installing.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "bili",
+   "name": "Bilibili TV",
+   "category": "video",
+   "summary": "Browse Bilibili videos and live broadcasts.",
+   "ar": "تصفح فيديوهات بيلي بيلي والبث المباشر",
+   "description": "Chinese interface. The community reports playback on older sets. Access may depend on account and region.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/titlog/bilibili-tizen",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/titlog/bilibili-tizen/master/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Choose the Tizen widget in the project releases and follow the installation guide.",
+   "addable": false,
+   "group": "pc",
+   "appId": "BiliTvApp0.Bilibili",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "aquaplay",
+   "name": "AquaPlay IPTV",
+   "category": "live",
+   "summary": "Play an IPTV subscription on a Samsung TV.",
+   "ar": "مشاهدة اشتراك تلفزيوني عبر الإنترنت",
+   "description": "The project lists Tizen 3.0 or newer. Check its account requirements. Provide your own service.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/AquaPlayIPTV/aquaplay-samsung",
+    "licence": "See project terms",
+    "package": "https://github.com/AquaPlayIPTV/aquaplay-samsung#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Use the Samsung WGT from Releases and follow the project's PC instructions.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "light-tv",
+   "name": "Light TV",
+   "category": "live",
+   "summary": "A lightweight live TV player with Nuvio QR sign-in.",
+   "ar": "مشغل بث مباشر خفيف يدعم تسجيل الدخول برمز الاستجابة",
+   "description": "An ES5 player built around Samsung playback APIs. Use your own account and playlist.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/yusufbeyazit/light-tv-tizen",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/yusufbeyazit/light-tv-tizen/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Use the project's Tizen widget, signed for the TV.",
+   "addable": false,
+   "group": "pc",
+   "appId": "lighttv001.LightTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "termtv",
+   "name": "TermTV",
+   "category": "live",
+   "summary": "An open-source IPTV player for your own channels.",
+   "ar": "مشغل مفتوح المصدر لقوائم القنوات الخاصة بك",
+   "description": "The developer targets 2017 and newer TVs. Check the supported playlist types and your provider's codecs.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/b0tmtl/TermTV",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/b0tmtl/TermTV/main/tizen/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Open the TermTV instructions for Samsung TV and sign the WGT using your PC.",
+   "addable": false,
+   "group": "pc",
+   "appId": "TRMTVPLAYR.TermTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "framecast",
+   "name": "FrameCast IPTV",
+   "category": "live",
+   "summary": "Xtream Codes player with favourites, search and guide.",
+   "ar": "مشغل إكستريم مع البحث والمفضلة ودليل البرامج",
+   "description": "Use your own Xtream subscription. The author targets Tizen 3.0+ and tested on a newer TV.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/jzkdroid/framecast-tizen",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/jzkdroid/framecast-tizen/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the Tizen project build and signing steps on a PC.",
+   "addable": false,
+   "group": "pc",
+   "appId": "FrmCastTV1.FrameCast",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "couchbox",
+   "name": "Couchbox",
+   "category": "live",
+   "summary": "View your M3U playlists or Xtream channels.",
+   "ar": "تصفح قوائم البث والقنوات المفضلة",
+   "description": "Review the older TV notes in the project. A personal subscription or playlist is required.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/ShockRaver/couchbox",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/ShockRaver/couchbox/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Sign the web app for the TV according to the project's Samsung instructions.",
+   "addable": false,
+   "group": "pc",
+   "appId": "EbIPTVpl01.Kijkdoos",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "retflix",
+   "name": "Retflix",
+   "category": "live",
+   "summary": "A self-hosted streaming interface for IPTV playlists.",
+   "ar": "واجهة مستضافة محليًا لقوائم البث التلفزيوني",
+   "description": "Requires the Retflix server and an authorised playlist. The developer targets Chrome 47 on Samsung TVs.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/simoncena/retlix",
+    "licence": "MIT",
+    "package": "https://github.com/simoncena/retlix#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Set up the server first, then install the Tizen widget with Tizen Studio.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "nexplay",
+   "name": "NexPlay",
+   "category": "video",
+   "summary": "A TV interface for films, series and live IPTV.",
+   "ar": "واجهة للأفلام والمسلسلات والبث المباشر",
+   "description": "Supports a remote-friendly view. Review server settings and use only media you have permission to watch.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/BoaduJnr/NexPlay",
+    "licence": "ISC",
+    "package": "https://raw.githubusercontent.com/BoaduJnr/NexPlay/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the repository's Samsung deployment steps for the Tizen package.",
+   "addable": false,
+   "group": "pc",
+   "appId": "ahtRoLP5zQ.NexPlay",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "anime-tv",
+   "name": "AniUltimatium",
+   "category": "video",
+   "summary": "An anime and movie browser with IPTV support.",
+   "ar": "متصفح للأنمي والأفلام يدعم البث التلفزيوني",
+   "description": "The author lists Samsung Tizen 3.0+. Provider availability varies. Use authorised sources only.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/AdvaithAvinash/AniUltimatium",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/AdvaithAvinash/AniUltimatium/main/public/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Select the Samsung TV package in Releases.",
+   "addable": false,
+   "group": "pc",
+   "appId": "oXabc12345.EnglishAnime",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "anicouch",
+   "name": "AniCouch",
+   "category": "video",
+   "summary": "Anime browser with an optional captioning server.",
+   "ar": "فهرس أنمي مع خادم لإنشاء الترجمة",
+   "description": "Needs a server on your computer. The project targets Tizen 3.0. Use authorised sources only.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Biskkit/anicouch",
+    "licence": "See project terms",
+    "package": "https://raw.githubusercontent.com/Biskkit/anicouch/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Set up the companion services and package the TV app following the project guide.",
+   "addable": false,
+   "group": "pc",
+   "appId": "AniCouch01.AniCouch",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "yomi",
+   "name": "YomiHub",
+   "category": "video",
+   "summary": "A Vietnamese preview app for video and reading lists.",
+   "ar": "نسخة فيتنامية تجريبية للفيديو وقوائم القراءة",
+   "description": "Use the Samsung preview with supported sources. Some features are available only on other platforms.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/YomiHub-Project/YomiHub-Project",
+    "licence": "GPL-3.0",
+    "package": "https://raw.githubusercontent.com/YomiHub-Project/YomiHub-Project/main/tizen/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Find the Samsung TV WGT in Releases and follow the preview instructions.",
+   "addable": false,
+   "group": "pc",
+   "appId": "yomihubTV1.YumiHubTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "quefy",
+   "name": "Quefy Legacy",
+   "category": "media",
+   "summary": "Join a shared music queue from your TV.",
+   "ar": "الانضمام إلى قائمة تشغيل موسيقى جماعية",
+   "description": "You need a Quefy server. Use the older TV build designed for Chromium 47.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Snoozyman/quefy",
+    "licence": "MIT",
+    "package": "https://github.com/Snoozyman/quefy#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Follow the project's legacy Tizen build and signing directions.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "macha",
+   "name": "Macha TV",
+   "category": "media",
+   "summary": "Play a personal media library from a Macha server.",
+   "ar": "تشغيل مكتبتك الشخصية من خادم ماتشا",
+   "description": "Requires a Macha server. The maintainer reports playback on a Tizen 3 Q6FAM.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/tomdionysus/macha-client-tizen-tv",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/tomdionysus/macha-client-tizen-tv#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Use the Samsung client build and signing workflow in the project.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "verified",
+    "note": "The author describes a test on Tizen 3.0. Check the hardware requirements."
+   }
+  },
+  {
+   "id": "go2rtc",
+   "name": "go2rtc Viewer",
+   "category": "tools",
+   "summary": "Display streams from your own go2rtc server.",
+   "ar": "عرض بث الكاميرات من خادمك المنزلي",
+   "description": "Use your own camera server on a trusted network. Select codecs that your TV supports.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Edsol/go2rtc-tizen",
+    "licence": "MIT",
+    "package": "https://github.com/Edsol/go2rtc-tizen#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Download go2rtc-tizen.wgt from Releases and follow the signing guide.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "frigate",
+   "name": "Frigate TV",
+   "category": "tools",
+   "summary": "View your Frigate security cameras from the sofa.",
+   "ar": "عرض كاميرات فريغيت على شاشة التلفزيون",
+   "description": "Connect only to a trusted Frigate server. Camera formats and server authentication may affect playback.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/geffersonFerraz/frigate-tv-tizen",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/geffersonFerraz/frigate-tv-tizen/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Configure the project for your own server and sign its Tizen widget.",
+   "addable": false,
+   "group": "pc",
+   "appId": "FrigateTv1.FrigateTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "tv-store",
+   "name": "Apps2Samsung TV-Store",
+   "category": "tools",
+   "summary": "Find additional community TV packages with your remote.",
+   "ar": "البحث عن تطبيقات إضافية باستخدام الريموت",
+   "description": "Requires initial setup with Apps2Samsung 3.0+. The store targets 2017 sets. Each listing has its own TV requirements.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Apps2Samsung/TV-Store",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/Apps2Samsung/TV-Store#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Follow the project's one-time PC or phone setup. Review permissions before enabling app installation.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "shelf",
+   "name": "TizenShelf",
+   "category": "tools",
+   "summary": "Browse and update community apps on the TV.",
+   "ar": "تصفح تطبيقات المجتمع وتحديثها على التلفزيون",
+   "description": "The project lists Tizen 3.0 as its minimum. Check each app separately before installation.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/tizenshelf/tizenshelf",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/tizenshelf/tizenshelf#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Use the project's TizenShelf Installer on a phone or computer and follow the pairing instructions.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "kiosk",
+   "name": "Samsung Kiosk",
+   "category": "web",
+   "summary": "Display a chosen web page in full screen.",
+   "ar": "عرض صفحة ويب محددة بملء الشاشة",
+   "description": "Choose a site compatible with Chromium 47. The destination is set during the build.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/alozdev/samsung-kiosk",
+    "licence": "See project terms",
+    "package": "https://raw.githubusercontent.com/alozdev/samsung-kiosk/main/src/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Configure the web address and build and sign the widget on a computer.",
+   "addable": false,
+   "group": "pc",
+   "appId": "AlozKiosk0.kiosk",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "rain",
+   "name": "Just Rain",
+   "category": "home",
+   "summary": "Relax with rain scenes and storm sounds.",
+   "ar": "مشاهد مطر وأصوات عواصف للاسترخاء",
+   "description": "The project includes a legacy browser bundle specifically for Chromium 47.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/meshchaninov/just-rain",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/meshchaninov/just-rain/master/tizen/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Try the web version or build and sign the JustRainTV widget with Tizen Studio.",
+   "addable": false,
+   "group": "pc",
+   "appId": "JRainM5503.JustRainTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "ambiframe",
+   "name": "Ambiframe",
+   "category": "home",
+   "summary": "A gallery of photographs with local weather.",
+   "ar": "معرض صور مع الطقس المحلي",
+   "description": "Online photographs and weather need internet access. Check the setup guide for provider settings.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/guconstantino/ambiframe",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/guconstantino/ambiframe/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Configure photo sources and build the Tizen widget on your PC.",
+   "addable": false,
+   "group": "pc",
+   "appId": "ambiframe1.ambiframe",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "free-my-tv",
+   "name": "Free My TV",
+   "category": "home",
+   "summary": "Customise a home screen with shortcuts and widgets.",
+   "ar": "تخصيص الشاشة الرئيسية بالاختصارات والأدوات",
+   "description": "This launcher supports older Samsung TVs. Available shortcuts vary by model and region.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/simbasjungles/free-my-tv",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/simbasjungles/free-my-tv/main/tizen/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Use the Samsung Tizen installation option in the project guide.",
+   "addable": false,
+   "group": "pc",
+   "appId": "FreeMyTVio.FreeMyTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "rewind",
+   "name": "Rewind",
+   "category": "home",
+   "summary": "A retro home screen with video cassette shortcuts.",
+   "ar": "شاشة رئيسية بطابع قديم واختصارات على شكل أشرطة فيديو",
+   "description": "Developed and tested on a 2017 MU6100. Regional widgets may need personalisation.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/sergiosmartdesign/Rewind",
+    "licence": "GPL-3.0",
+    "package": "https://github.com/sergiosmartdesign/Rewind#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Review the project notes about the signing profile on 2017 sets.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "verified",
+    "note": "The author describes a test on Tizen 3.0. Check the hardware requirements."
+   }
+  },
+  {
+   "id": "clean3",
+   "name": "Clean Launcher 3",
+   "category": "home",
+   "summary": "A minimal launcher built for 2017 Samsung TVs.",
+   "ar": "واجهة رئيسية بسيطة لأجهزة سامسونج موديل ٢٠١٧",
+   "description": "Check the project instructions for personalising the app shortcuts and background.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/drak905/Tizen3-Clean-Launcher",
+    "licence": "MIT",
+    "package": "https://github.com/drak905/Tizen3-Clean-Launcher#readme"
+   },
+   "version": "Project documentation",
+   "kind": "guide",
+   "install": "Build the signed Tizen 3.0 widget on your computer.",
+   "addable": false,
+   "group": "pc",
+   "compatibility": {
+    "status": "pending",
+    "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
+   }
+  },
+  {
+   "id": "ying",
+   "name": "YingTV",
+   "category": "home",
+   "summary": "Mountain backdrop with a clock and weather for three cities.",
+   "ar": "خلفية جبلية مع الساعة وطقس ثلاث مدن",
+   "description": "Customise the cities and shortcuts using the project settings.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/coloavs90/YingTV",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/coloavs90/YingTV/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the Samsung installation section to sign and install the widget.",
+   "addable": false,
+   "group": "pc",
+   "appId": "YngTvLnchr.YingTV",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "family",
+   "name": "Family Dashboard",
+   "category": "home",
+   "summary": "Display family information and multiple time zones.",
+   "ar": "لوحة للمعلومات العائلية والتوقيت في مدن مختلفة",
+   "description": "Check the preset cities and configure the information for your household.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/yaroslavrudenko/home-dashboard-tv",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/yaroslavrudenko/home-dashboard-tv/main/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Configure the project and use its Samsung TV build instructions.",
+   "addable": false,
+   "group": "pc",
+   "appId": "HomeDash01.Dashboard",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
+  },
+  {
+   "id": "ibbe",
+   "name": "TV Dashboard 2017",
+   "category": "home",
+   "summary": "Weather, calendar, Stockholm departures and TV shortcuts.",
+   "ar": "الطقس والتقويم ومواعيد النقل في ستوكهولم",
+   "description": "Designed for Tizen 3.0. Some information is specific to Sweden. Personalise the configuration before installation.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/IbrahimAwad98/tv-dashboard",
+    "licence": "MIT",
+    "package": "https://raw.githubusercontent.com/IbrahimAwad98/tv-dashboard/main/app/config.xml"
+   },
+   "version": "Manifest and guide",
+   "kind": "standalone",
+   "install": "Follow the Tizen signing and installation steps in the project.",
+   "addable": false,
+   "group": "pc",
+   "appId": "IbbeHome01.Homescreen",
+   "compatibility": {
+    "status": "pending",
+    "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
+   }
   },
   {
    "id": "tessel",
@@ -525,10 +2208,164 @@ window.TBCAT_DATA = {
    },
    "version": "1.31.0",
    "compatibility": {
-    "status": "upstream",
+    "status": "pending",
     "note": "Upstream: Tizen TVs from 2017 onward. Upstream asks you to re-sign tessel.wgt with your own certificate."
    },
-   "install": "Re-sign tessel.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+   "install": "Re-sign tessel.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer.",
+   "ar": "تشغيل الملفات من وحدات التخزين وشبكات المنزل",
+   "group": "pc"
+  },
+  {
+   "id": "moonfin-wgt",
+   "name": "Moonfin (standalone)",
+   "kind": "standalone",
+   "appId": "MoonfinApp.moonfin",
+   "category": "media",
+   "summary": "Official Moonfin app for Samsung TVs.",
+   "description": "Connect to a Jellyfin, Emby or Plex library. Use the Samsung release intended for older TVs.",
+   "prerequisites": [
+    "A Jellyfin or Emby server on your network",
+    "A PC to sign and install it once"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/Moonfin-Client/Smart-TV",
+    "package": "https://github.com/Moonfin-Client/Smart-TV/releases/tag/2.10.0 (Moonfin_Tizen_Regular_v2.10.0.wgt)",
+    "licence": "MPL-2.0"
+   },
+   "version": "2.10.0",
+   "compatibility": {
+    "status": "pending",
+    "note": "The standalone project lists Tizen 3.0 and 2017 Samsung TVs."
+   },
+   "install": "Sign Moonfin_Tizen_Regular_v2.10.0.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer.",
+   "ar": "مشغل مستقل لمكتبات الوسائط الشخصية",
+   "group": "pc"
+  },
+  {
+   "id": "tizentube",
+   "name": "TizenTube",
+   "kind": "module",
+   "moduleId": "npm/@foxreis/tizentube",
+   "category": "video",
+   "summary": "YouTube without ads or sponsor segments.",
+   "description": "Loads the YouTube TV site and changes it with a script: ads removed, SponsorBlock skipping, extra settings. It is a TizenBrew site modification, so it runs inside TizenBrew.",
+   "prerequisites": [],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/reisxd/TizenTube",
+    "package": "https://cdn.jsdelivr.net/npm/@foxreis/tizentube/package.json",
+    "licence": "GPL-3.0-only"
+   },
+   "version": "1.15.2",
+   "compatibility": {
+    "status": "unverified",
+    "note": "The upstream project has a separate legacy TV build. Module compatibility can vary with YouTube updates."
+   },
+   "ar": "إضافات لمشغل يوتيوب على التلفزيون",
+   "group": "reference"
+  },
+  {
+   "id": "jellyfin-glenlowland",
+   "name": "Jellyfin",
+   "kind": "module",
+   "moduleId": "npm/@glenlowland/jellyfin-tizen",
+   "category": "media",
+   "summary": "Jellyfin client: your own films, TV and music.",
+   "description": "The Jellyfin web client packaged as a TizenBrew app module. This build is no longer updated (last release November 2024); the Pindagus build below is maintained.",
+   "prerequisites": [
+    "A Jellyfin server on your network"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/GlenLowland/jellyfin-tizen-npm-publish",
+    "package": "https://cdn.jsdelivr.net/npm/@glenlowland/jellyfin-tizen/package.json",
+    "licence": "Not declared in package.json (built from jellyfin-tizen and jellyfin-web)"
+   },
+   "version": "0.1.51",
+   "compatibility": {
+    "status": "unverified",
+    "note": "This launcher relies on Jellyfin web code. For a dedicated 2017 client, see JellyLean under PC setup."
+   },
+   "ar": "مشغل جيلي فين لمكتبتك المنزلية",
+   "group": "reference"
+  },
+  {
+   "id": "jellyfin-pindagus",
+   "name": "Jellyfin (maintained build)",
+   "kind": "module",
+   "moduleId": "npm/@pindagus/jellyfin-tizenbrew",
+   "category": "media",
+   "summary": "Another Jellyfin client for TizenBrew.",
+   "description": "Jellyfin web 12.2 packaged for TizenBrew, updated regularly. Use this or the older build, not both.",
+   "prerequisites": [
+    "A Jellyfin server on your network"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/Pindagus/jellyfin-tizenbrew",
+    "package": "https://cdn.jsdelivr.net/npm/@pindagus/jellyfin-tizenbrew/package.json",
+    "licence": "MPL-2.0"
+   },
+   "version": "2.4.1",
+   "compatibility": {
+    "status": "unverified",
+    "note": "This launcher relies on Jellyfin web code. For a dedicated 2017 client, see JellyLean under PC setup."
+   },
+   "ar": "نسخة بديلة لمشغل جيلي فين",
+   "group": "reference"
+  },
+  {
+   "id": "moonfin-module",
+   "name": "Moonfin (TizenBrew)",
+   "kind": "module",
+   "moduleId": "gh/tenda96/moonfin-tizenbrew",
+   "category": "media",
+   "summary": "Moonfin, a modern Jellyfin and Emby client, as a module.",
+   "description": "Community repackaging of the official Moonfin Smart TV app as a TizenBrew module. Playback uses the browser player; the Samsung native player is not available in this build.",
+   "prerequisites": [
+    "A Jellyfin or Emby server on your network"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/tenda96/moonfin-tizenbrew",
+    "package": "https://cdn.jsdelivr.net/gh/tenda96/moonfin-tizenbrew/package.json",
+    "licence": "MIT (packaging); Moonfin is MPL-2.0"
+   },
+   "version": "3.1.16",
+   "compatibility": {
+    "status": "unverified",
+    "note": "Modern script and layout features may prevent startup. Try the standalone edition instead."
+   },
+   "ar": "إصدار تايزن برو من مونفين",
+   "group": "reference"
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight WebAssembly",
+   "kind": "standalone",
+   "appId": "MoonLightS.MoonlightWasm",
+   "category": "games",
+   "summary": "For Tizen 5.5+. See Moonlight NaCl for older TVs.",
+   "description": "Moonlight game-streaming client for Samsung TVs. Plays games running on a PC with Sunshine (or NVIDIA GameStream). Pair a controller to the TV for play.",
+   "prerequisites": [
+    "A gaming PC running Sunshine on your network",
+    "A Bluetooth or USB controller"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/brightcraft/moonlight-tizen",
+    "package": "https://github.com/brightcraft/moonlight-tizen/releases/tag/v1.19.0 (Moonlight.wgt)",
+    "licence": "GPL-3.0"
+   },
+   "version": "1.19.0",
+   "compatibility": {
+    "status": "unsupported",
+    "note": "Upstream: Tizen 5.5 or newer (2020 models onwards). Do not use Moonlight-ForceGM.wgt, which is for Tizen 9."
+   },
+   "install": "Re-sign Moonlight.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer.",
+   "ar": "نسخة مخصصة للأجهزة الأحدث. ابحث عن نسخة ناكل القديمة",
+   "group": "reference"
   },
   {
    "id": "fcast-receiver",
@@ -550,33 +2387,12 @@ window.TBCAT_DATA = {
    },
    "version": "1.0.0",
    "compatibility": {
-    "status": "upstream",
+    "status": "unsupported",
     "note": "Upstream: Tizen 5.0 (2019) and up. Deprecated by upstream."
    },
-   "install": "Re-sign FCastReceiver.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
-  },
-  {
-   "id": "tizencast",
-   "name": "TizenCast",
-   "kind": "module",
-   "moduleId": "gh/BlindeCode/TizenCast",
-   "category": "cast",
-   "summary": "Community FCast receiver as a TizenBrew module. Not offered yet.",
-   "description": "An unofficial port of the FCast receiver. Its background service opens network listeners on the TV and runs with TizenBrew's full permissions. It is new (first published September 2026) and has not been reviewed or tested here, so this catalogue does not add it.",
-   "prerequisites": [
-    "An FCast sender app such as Grayjay"
-   ],
-   "addable": false,
-   "source": {
-    "repo": "https://github.com/BlindeCode/TizenCast",
-    "package": "https://cdn.jsdelivr.net/gh/BlindeCode/TizenCast/package.json",
-    "licence": "MIT"
-   },
-   "version": "0.7.0",
-   "compatibility": {
-    "status": "unverified",
-    "note": "Not reviewed or tested. You can still add it yourself in TizenBrew's module manager as gh/BlindeCode/TizenCast."
-   }
+   "install": "Re-sign FCastReceiver.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer.",
+   "ar": "يتطلب إصدارًا أحدث من تايزن",
+   "group": "reference"
   },
   {
    "id": "overscan",
@@ -597,18 +2413,20 @@ window.TBCAT_DATA = {
    },
    "version": "0.2.0 (build-363c881)",
    "compatibility": {
-    "status": "upstream",
+    "status": "unsupported",
     "note": "Upstream lists Tizen 6.0 to 7.0; reports of it working on some 6.0 models and refused on others. Untested on Tizen 6.5."
    },
-   "install": "Install Overscan-tizen6.tpk with Apps2Samsung on a PC, which signs it for your TV."
+   "install": "Install Overscan-tizen6.tpk with Apps2Samsung on a PC, which signs it for your TV.",
+   "ar": "يتطلب إصدارًا أحدث من تايزن",
+   "group": "reference"
   },
   {
    "id": "chiaki",
-   "name": "Chiaki (PlayStation Remote Play)",
+   "name": "Chiaki-ng",
    "kind": "unavailable",
    "category": "games",
-   "summary": "Not available for Samsung TVs.",
-   "description": "Chiaki and chiaki-ng stream PlayStation 4 and 5 games, but they only exist for desktop computers, Android and Steam Deck. There is no Tizen build and no TizenBrew module, so it cannot be installed on this TV.",
+   "summary": "Original desktop project. See Chiaki TV for a Tizen port.",
+   "description": "The separate Chiaki TV prototype has been tested with a PS5 on a 2017 Samsung.",
    "prerequisites": [
     "A PlayStation 4 or 5"
    ],
@@ -621,13 +2439,14 @@ window.TBCAT_DATA = {
    "version": "None for Tizen",
    "compatibility": {
     "status": "unsupported",
-    "note": "Searched GitHub and npm on 2026-10-25: no Tizen port exists."
+    "note": "This listing is for the original project. The separate TV port is in Games."
    },
-   "install": "No installation route exists. Use Moonlight with a PC instead, or PlayStation Remote Play on another device."
+   "install": "Look for Chiaki TV under Games or PC setup.",
+   "ar": "المشروع الأصلي. ابحث عن نسخة شياكي تي في",
+   "group": "reference"
   }
  ]
 };
-
 </script>
 <script>
 /* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
@@ -909,13 +2728,14 @@ window.TBCAT_DATA = {
   }
   var CAT_NAME = {};
   DATA.categories.forEach(function (c) { CAT_NAME[c.id] = c.name; });
-  var TYPE_LABEL = { module: 'TizenBrew module', standalone: 'Standalone app', unavailable: 'Not available' };
+  var TYPE_LABEL = {module:'Module', standalone:'PC setup', guide:'PC guide', unavailable:'Unavailable'};
   var STATUS_LABEL = {
-    verified: ['Tested on QN90B (Tizen 6.5)', 'ok'],
-    pending: ['Untested on older TVs', 'warn'],
-    upstream: ['Check version requirements', ''],
-    unverified: ['Not reviewed', 'warn'],
-    unsupported: ['Not supported', 'unavailable']
+    verified: ['Author tested', 'ok'],
+    pending: ['Tizen 3 target', 'compat'],
+    trial: ['Experimental', 'warn'],
+    upstream: ['Check version', ''],
+    unverified: ['Unconfirmed', 'warn'],
+    unsupported: ['Incompatible', 'unavailable']
   };
 
   var store = {
@@ -923,9 +2743,10 @@ window.TBCAT_DATA = {
     set: function (k, v) { try { localStorage.setItem('tbcat:' + k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  var arabic = store.get('arabic', false);
   var state = {
     tab: 'browse',
-    category: 'all',
+    category: 'modules',
     query: '',
     detail: null,          // entry being shown in details
     detailFrom: null,      // focus id to return to
@@ -1002,6 +2823,7 @@ window.TBCAT_DATA = {
   function move(dir) {
     var list = candidates();
     if (!focused || list.indexOf(focused) === -1) return focusFirst();
+    if (!state.dialog && !state.detail && state.tab === 'browse' && browseMove(dir)) return;
     var r = focused.getBoundingClientRect();
     var best = null;
     var bestScore = Infinity;
@@ -1044,13 +2866,26 @@ window.TBCAT_DATA = {
   function standaloneStatus(entry) {
     return entry.kind === 'standalone' ? state.standalone[entry.appId] : null;
   }
+  var checking = false;
   function refreshStandalone(entries) {
     var list = (entries || DATA.apps).filter(function (a) { return a.kind === 'standalone'; });
-    return Promise.all(list.map(function (a) {
+    function next() {
+      var a = list.shift();
+      if (!a) return Promise.resolve();
       return client.standaloneStatus(a.appId).then(function (s) { state.standalone[a.appId] = s; }, function (e) {
-        state.standalone[a.appId] = { error: e.message };
-      });
-    }));
+        state.standalone[a.appId] = {error:e.message};
+        if (!entries) list.length = 0;
+      }).then(next);
+    }
+    return Promise.all([next(), next(), next()]);
+  }
+  function checkApps() {
+    if (checking || !inTizenBrew) return;
+    checking = true;
+    refreshStandalone().then(function () {
+      checking = false;
+      if (state.tab === 'installed' && !state.detail && !state.dialog) render(false);
+    }, function () { checking = false; });
   }
   function selfModuleId() {
     var m = /^\/module\/([^\/]+)\//.exec(location.pathname);
@@ -1059,18 +2894,17 @@ window.TBCAT_DATA = {
 
   /* ---------- cards ---------- */
   function badgesFor(entry) {
-    var out = [h('span', { class: 'badge type ' + entry.kind, text: TYPE_LABEL[entry.kind] })];
+    var out = [h('span', { class: 'badge type ' + entry.kind, text: tr(TYPE_LABEL[entry.kind]) })];
     var ms = moduleEntryStatus(entry);
-    if (ms === 'added') out.push(h('span', { class: 'badge ok', text: 'Added' }));
-    if (ms === 'broken') out.push(h('span', { class: 'badge warn', text: 'Added, not loading' }));
+    if (ms === 'added') out.push(h('span', { class: 'badge ok', text: tr('Added') }));
+    if (ms === 'broken') out.push(h('span', { class: 'badge warn', text: tr('Added, not loading') }));
     var ss = standaloneStatus(entry);
-    if (ss && ss.installed) out.push(h('span', { class: 'badge ok', text: 'Installed' }));
-    if (entry.compatibility && entry.compatibility.status === 'verified') out.push(h('span', { class: 'badge', text: 'Tested on 6.5 only' }));
-    if (entry.compatibility && entry.compatibility.status !== 'verified') {
+    if (ss && ss.installed) out.push(h('span', { class: 'badge ok', text: tr('Installed') }));
+    if (entry.compatibility) {
       var s = STATUS_LABEL[entry.compatibility.status];
-      out.push(h('span', { class: 'badge ' + s[1], text: s[0] }));
+      out.push(h('span', { class: 'badge ' + s[1], text: tr(s[0]) }));
     }
-    if (isFav(entry.id)) out.push(h('span', { class: 'badge star', text: '★ Favourite' }));
+    if (isFav(entry.id)) out.push(h('span', { class: 'badge star', text: tr('★ Favourite') }));
     return out;
   }
   function card(entry, fidPrefix) {
@@ -1080,7 +2914,7 @@ window.TBCAT_DATA = {
         h('div', { class: 'mono ' + entry.kind, text: entry.name.charAt(0).toUpperCase() }),
         h('div', { class: 'name', text: entry.name })
       ]),
-      h('div', { class: 'summary', text: entry.summary }),
+      h('div', { class: 'summary', text: arabic && entry.ar ? entry.ar : entry.summary, dir: arabic && entry.ar ? 'rtl' : 'ltr' }),
       h('div', { class: 'badges' }, badgesFor(entry))
     ], { 'data-entry': entry.id });
   }
@@ -1091,6 +2925,24 @@ window.TBCAT_DATA = {
   /* ---------- screens ---------- */
   function screenKey() { return state.detail ? 'detail:' + state.detail.id : state.tab; }
 
+  var translations = {
+    'Browse':'تصفح','Search':'بحث','Installed':'المثبتة','Favourites':'المفضلة','Settings':'الإعدادات','Offline guide':'دليل بدون اتصال','Connected':'متصل',
+    'Modules':'الوحدات','PC setup':'تثبيت خارجي','PC guide':'دليل التثبيت','Try':'تجريبي','Other':'أخرى',
+    'Video':'فيديو','Live TV':'بث مباشر','Media':'وسائط','Web':'الويب','Home':'واجهات','Games':'ألعاب','Tools':'أدوات','Cast':'مشاركة',
+    'Tizen 3 target':'مصمم لتايزن ٣','Author tested':'جرّبه المطوّر','Experimental':'تجريبي','Unconfirmed':'غير مؤكد','Incompatible':'غير متوافق',
+    'Module':'وحدة','Add to TizenBrew':'إضافة إلى تايزن برو','Added':'تمت الإضافة','Added, not loading':'تعذر الفتح','Open':'فتح','Back':'رجوع',
+    '★ Favourite':'★ مفضل','★ Remove from Favourites':'★ إزالة من المفضلة','☆ Add to Favourites':'☆ إضافة إلى المفضلة','Unavailable':'غير متاح',
+    'You will need':'المتطلبات','Category':'الفئة','Type':'النوع','Compatibility':'التوافق','Source':'المصدر','Licence':'الترخيص',
+    'TV app id':'معرف التطبيق','TizenBrew module name':'اسم الوحدة','Version checked':'الإصدار المراجع','Package':'الحزمة',
+    'Unconfirmed on Tizen 3.0. This module may open to a blank screen.':'التوافق مع تايزن ٣ غير مؤكد. قد تظهر شاشة فارغة.'
+  };
+  function tr(s) { return arabic && Object.prototype.hasOwnProperty.call(translations,s) ? translations[s] : s; }
+  function updateLabels() {
+    $('hint').textContent = arabic ? 'استخدم الأسهم للتنقل  ·  موافق للاختيار  ·  رجوع للعودة  ·  ملاحظات المشاريع بالإنجليزية' :
+      (inTizenBrew ? 'Arrows to move   ·   OK to select   ·   Back to return' : 'Click or press Enter for details   ·   Esc to return   ·   Add modules from your TV');
+    document.documentElement.lang = arabic ? 'ar' : 'en';
+  }
+
   function renderTabs() {
     var tabs = $('tabs');
     tabs.textContent = '';
@@ -1099,34 +2951,82 @@ window.TBCAT_DATA = {
         state.detail = null;
         state.tab = t.id;
         render(true);
-      }, [t.label]));
+        if (t.id === 'installed') checkApps();
+      }, [tr(t.label)]));
     });
+    tabs.appendChild(focusable('div','language','tab lang',function () {
+      arabic = !arabic;
+      store.set('arabic',arabic);
+      render(false);
+      focusFid('language');
+    },[arabic ? 'English' : 'العربية']));
   }
 
   function renderConn() {
     var el = $('conn');
-    if (!inTizenBrew) { el.textContent = 'Offline guide  ·  TizenBrew'; el.className = 'conn'; return; }
+    if (!inTizenBrew) { el.textContent = tr('Offline guide'); el.className = 'conn'; return; }
     el.className = 'conn' + (state.conn === 'ok' ? '' : ' bad');
-    if (state.conn === 'ok') el.textContent = 'Connected to TizenBrew · ' + client.modules.length + ' modules added';
+    if (state.conn === 'ok') el.textContent = tr('Connected') + '  ·  ' + client.modules.length;
     else if (state.conn === 'connecting') el.textContent = 'Connecting to TizenBrew…';
     else el.textContent = state.conn;
   }
 
   function browseScreen() {
-    var cats = [{ id: 'all', name: 'All apps' }].concat(DATA.categories);
-    var chips = h('div', { class: 'chips' }, cats.map(function (c) {
+    var cats = [{id:'modules',name:'Modules'}, {id:'pc',name:'PC setup'}].concat(DATA.categories, [{id:'trial',name:'Try'},{id:'reference',name:'Other'}]);
+    var chips = h('div', { class:'chips' }, cats.map(function (c) {
       return focusable('div', 'chip:' + c.id, 'chip' + (state.category === c.id ? ' active' : ''), function () {
         state.category = c.id;
         render(false);
         focusFid('chip:' + c.id);
-      }, [c.name]);
+      }, [tr(c.name)]);
     }));
-    var entries = DATA.apps.filter(function (a) { return state.category === 'all' || a.category === state.category; });
-    return h('div', { class: 'scroller' }, [chips, grid(entries, 'browse')]);
+    var entries = DATA.apps.filter(function (a) {
+      return a.group === state.category || ((a.group === 'modules' || a.group === 'pc') && a.category === state.category);
+    });
+    var legend = {
+      modules:['Add from the TV  ·  Check each app’s requirements','تثبيت من التلفزيون  ·  راجع متطلبات كل تطبيق'],
+      pc:['Separate installation  ·  Open a guide for setup steps','تثبيت خارجي  ·  افتح دليل التطبيق لمعرفة الخطوات'],
+      trial:['Experimental  ·  Startup scripts checked, TV support unknown','وحدات تجريبية  ·  التوافق مع التلفزيون غير مؤكد'],
+      reference:['Earlier listings  ·  Unconfirmed or incompatible with Tizen 3.0','تطبيقات سابقة  ·  غير متوافقة أو غير مؤكدة على تايزن ٣']
+    };
+    var desc = legend[state.category] || ['Modules and separate TV apps','وحدات وتطبيقات مستقلة'];
+    return h('div',{class:'collection-wrap'},[
+      chips, h('div',{class:'countline'},[
+        h('span',{text:desc[arabic ? 1 : 0]}),
+        h('span',{class:'total',text:arabic ? 'عدد التطبيقات ' + entries.length : entries.length + (entries.length === 1 ? ' listing' : ' listings')})
+      ]),
+      h('div',{id:'collection',class:'scroller'},[grid(entries,'browse')])
+    ]);
+  }
+  function browseMove(dir) {
+    var cardList = $('collection');
+    if (!cardList) return false;
+    var up = dir === 'up', down = dir === 'down', right = dir === 'right';
+    var cards = cardList.querySelectorAll('.card');
+    var i = Array.prototype.indexOf.call(cards,focused);
+    if (i !== -1) {
+      var cols = 1;
+      while (cols < cards.length && cards[cols].offsetTop === cards[0].offsetTop) cols++;
+      if (up && i < cols) return focusFid('chip:' + state.category);
+      if (up) setFocus(cards[i-cols]);
+      else if (down && (Math.floor(i/cols)+1)*cols < cards.length) setFocus(cards[Math.min(i+cols,cards.length-1)]);
+      else if (right && (i+1)%cols && cards[i+1]) setFocus(cards[i+1]);
+      else if (dir === 'left' && i%cols) setFocus(cards[i-1]);
+      return true;
+    }
+    if (focused.classList.contains('chip')) {
+      if (down) { if (cards.length) setFocus(cards[0]); }
+      else if (up) focusFid('tab:browse');
+      else setFocus(right ? focused.nextElementSibling : focused.previousElementSibling);
+      return true;
+    }
+    if (down && focused.classList.contains('tab')) return focusFid('chip:'+state.category);
+    return false;
   }
 
+
   function matches(entry, q) {
-    var hay = (entry.name + ' ' + entry.summary + ' ' + entry.description + ' ' + CAT_NAME[entry.category] + ' ' + TYPE_LABEL[entry.kind]).toLowerCase();
+    var hay = ((entry.ar || '') + ' ' + (entry.moduleId || '') + ' ' + entry.name + ' ' + entry.summary + ' ' + entry.description + ' ' + CAT_NAME[entry.category] + ' ' + TYPE_LABEL[entry.kind]).toLowerCase();
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) !== -1; });
   }
   // Name matches first (prefix before substring), then matches found only in the text; stable otherwise.
@@ -1248,55 +3148,65 @@ window.TBCAT_DATA = {
     var ss = standaloneStatus(entry);
     var actions = [];
     var notes = [];
+    if (entry.kind === 'module' && entry.addable && (entry.group === 'trial' || entry.group === 'reference'))
+      notes.push(h('div',{class:'note warn',text:tr('Unconfirmed on Tizen 3.0. This module may open to a blank screen.')}));
     if (entry.kind === 'module' && entry.moduleId && entry.addable) {
       var gh = entry.moduleId.indexOf('gh/') === 0;
       notes.push(h('div', { class: 'note' }, [
-        h('div', { text: 'On the TV, choose Module Manager → Add ' + (gh ? 'GitHub' : 'NPM') + ' Module and enter' }),
+        h('div', { text: (arabic ? 'للتثبيت اليدوي اختر ' : 'Manual setup  ·  ') + 'Module Manager → Add ' + (gh ? 'GitHub' : 'NPM') + ' Module' }),
         h('code', { class: 'package', text: entry.moduleId.slice(entry.moduleId.indexOf('/') + 1) })
       ]));
     }
     if (!inTizenBrew) {
       if (!entry.addable) notes.push(h('div', { class: 'note', text: entry.install || entry.compatibility.note }));
     } else if (entry.kind === 'module') {
-      if (ms === 'added' || ms === 'broken') actions.push(focusable('div', 'act:open', 'btn primary', function () { openModule(entry); }, ['Open']));
-      else if (entry.addable && ms !== 'unknown') actions.push(focusable('div', 'act:add', 'btn primary', function () { addModule(entry); }, ['Add to TizenBrew']));
-      else if (!entry.external && !entry.addable) notes.push(h('div', { class: 'note warn', text: 'This catalogue does not add this module. ' + entry.compatibility.note }));
+      if (ms === 'added' || ms === 'broken') actions.push(focusable('div', 'act:open', 'btn primary', function () { openModule(entry); }, [tr('Open')]));
+      else if (entry.addable && ms !== 'unknown') actions.push(focusable('div', 'act:add', 'btn primary', function () { addModule(entry); }, [tr('Add to TizenBrew')]));
+      else if (!entry.external && !entry.addable) notes.push(h('div', { class: 'note warn', text: entry.compatibility.note }));
       if (ms === 'unknown') notes.push(h('div', { class: 'note warn', text: 'Not connected to TizenBrew, so Add and Open are unavailable. ' + (state.conn === 'ok' ? '' : state.conn) }));
       if (ms === 'broken') notes.push(h('div', { class: 'note warn', text: 'TizenBrew has this module but could not load its details last time (often a network problem).' }));
     } else if (entry.kind === 'standalone') {
-      if (ss && ss.installed) actions.push(focusable('div', 'act:open', 'btn primary', function () { openStandalone(entry); }, ['Open']));
+      if (ss && ss.installed) actions.push(focusable('div', 'act:open', 'btn primary', function () { openStandalone(entry); }, [tr('Open')]));
       notes.push(h('div', { class: 'note' }, [
         h('div', { text: ss === undefined ? 'Checking whether it is installed…' : ss.error ? 'Could not check whether it is installed: ' + ss.error : ss.installed ? 'Installed on this TV' + (ss.version ? ' (version ' + ss.version + ')' : '') + '.' : 'Not installed on this TV.' }),
-        h('div', { text: 'This is a separate TV app, not a TizenBrew module, so it cannot be added from here. How to install: ' + entry.install })
+        h('div', { text: entry.install })
       ]));
     } else {
       notes.push(h('div', { class: 'note warn', text: entry.install }));
     }
-    if (!entry.external) actions.push(focusable('div', 'act:fav', 'btn', function () { toggleFav(entry); render(false); focusFid('act:fav'); }, [isFav(entry.id) ? '★ Remove from Favourites' : '☆ Add to Favourites']));
-    actions.push(focusable('div', 'act:back', 'btn', function () { goBack(); }, ['Back']));
+    if (!entry.external) actions.push(focusable('div', 'act:fav', 'btn', function () { toggleFav(entry); render(false); focusFid('act:fav'); }, [tr(isFav(entry.id) ? '★ Remove from Favourites' : '☆ Add to Favourites')]));
+    actions.push(focusable('div', 'act:back', 'btn', function () { goBack(); }, [tr('Back')]));
 
     var facts = [
-      ['Type', TYPE_LABEL[entry.kind]],
-      entry.category ? ['Category', CAT_NAME[entry.category]] : null,
+      ['Type', tr(TYPE_LABEL[entry.kind])],
+      entry.category ? ['Category', tr(CAT_NAME[entry.category])] : null,
       entry.moduleId ? ['TizenBrew module name', entry.moduleId] : null,
       entry.appId ? ['TV app id', entry.appId] : null,
       ['Version checked', entry.version],
-      ['Compatibility', STATUS_LABEL[entry.compatibility.status][0] + '. ' + entry.compatibility.note],
+      ['Compatibility', tr(STATUS_LABEL[entry.compatibility.status][0]) + '. ' + entry.compatibility.note],
       entry.source.repo ? ['Source', entry.source.repo] : null,
       ['Package', entry.source.package],
       ['Licence', entry.source.licence]
     ].filter(Boolean);
     var dl = h('dl', null, []);
-    facts.forEach(function (f) { dl.appendChild(h('dt', { text: f[0] })); dl.appendChild(h('dd', { text: f[1] })); });
+    facts.forEach(function (f) {
+      dl.appendChild(h('dt', { text: tr(f[0]) }));
+      var line = h('dd', { text: f[1] });
+      if (!inTizenBrew && (f[0] === 'Source' || f[0] === 'Package') && /^https:\/\/[^\s]+$/.test(f[1])) {
+        line.textContent = '';
+        line.appendChild(h('a', {href:f[1], target:'_blank', rel:'noopener noreferrer', text:f[1]}));
+      }
+      dl.appendChild(line);
+    });
 
     return h('div', { class: 'details' }, [
       h('div', { class: 'main scroller' }, [
         h('div', { class: 'badges' }, badgesFor(entry)),
         h('h1', { text: entry.name }),
-        h('p', { class: 'lead', text: entry.summary }),
+        h('p', { class: 'lead', text: arabic && entry.ar ? entry.ar : entry.summary, dir: arabic && entry.ar ? 'rtl' : 'ltr' }),
         h('div', { class: 'actions' }, actions),
         h('p', { text: entry.description }),
-        entry.prerequisites.length ? h('h2', { text: 'You will need' }) : null,
+        entry.prerequisites.length ? h('h2', { text: tr('You will need') }) : null,
         entry.prerequisites.length ? h('ul', null, entry.prerequisites.map(function (p) { return h('li', { text: p }); })) : null
       ].concat(notes)),
       h('div', { class: 'facts' }, [dl])
@@ -1304,6 +3214,7 @@ window.TBCAT_DATA = {
   }
 
   function render(resetFocus) {
+    updateLabels();
     renderTabs();
     renderConn();
     var screen = $('screen');
@@ -1344,6 +3255,10 @@ window.TBCAT_DATA = {
       return;
     }
     if (state.tab !== 'browse') { state.tab = 'browse'; render(true); return; }
+    if (focused && focused.classList.contains('card') && $('collection')) {
+      focusFid('chip:' + state.category);
+      return;
+    }
     if (inTizenBrew) confirmLeave();
   }
 
@@ -1496,7 +3411,7 @@ window.TBCAT_DATA = {
     return client.getModules(false).then(function () {
       state.conn = 'ok';
       return Promise.all([
-        refreshStandalone(),
+        state.tab === 'installed' ? refreshStandalone() : Promise.resolve(),
         client.currentAutoLaunch().then(function (a) { state.autolaunch = a; }, function () { state.autolaunch = null; })
       ]);
     }, function (err) {

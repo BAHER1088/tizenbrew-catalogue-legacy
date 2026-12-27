@@ -12,9 +12,9 @@
 var http = require('http');
 var fs = require('fs');
 
-var VERSION = '1.0.1';
+var VERSION = '1.1.0';
 var PORT = 8093;
-var ALLOWED = ["MoonLightS.MoonlightWasm","MoonfinApp.moonfin","madebypatk.vlcweb","org.apps2samsung.overscan","qL5oFoTHoJ.FCastReceiver"];
+var ALLOWED = ["AlozKiosk0.kiosk", "AniCouch01.AniCouch", "BiliTvApp0.Bilibili", "ChqHQExU28.MoonlightNaCl", "DefTVApp01.DefinitiveTV", "EbIPTVpl01.Kijkdoos", "FreeMyTVio.FreeMyTV", "FrigateTv1.FrigateTV", "FrmCastTV1.FrameCast", "HomeDash01.Dashboard", "IbbeHome01.Homescreen", "JRainM5503.JustRainTV", "LtrFish001.LetterFishing", "MoonLightS.MoonlightWasm", "MoonfinApp.moonfin", "OrgOrigT30.StremioOrigin", "TRMTVPLAYR.TermTV", "YngTvLnchr.YingTV", "ahtRoLP5zQ.NexPlay", "ambiframe1.ambiframe", "flbtxFhd64.SmartTV", "jflean0001.JellyfinLean", "lighttv001.LightTV", "madebypatk.vlcweb", "nuvio12345.nuviolite", "oXabc12345.EnglishAnime", "org.apps2samsung.overscan", "qL5oFoTHoJ.FCastReceiver", "sendspin01.Cinema", "yomihubTV1.YumiHubTV"];
 var TV_API = { host: '127.0.0.1', port: 8001 };
 var CONFIG_PATH = '/home/owner/share/tizenbrewConfig.json';
 var ORIGINS = ['http://127.0.0.1:8081', 'http://localhost:8081'];

@@ -1,7 +1,7 @@
 {
   "name": "tizenbrew-catalogue-legacy",
-  "version": "1.0.1",
-  "description": "A remote-friendly catalogue of TV apps, adapted for older Tizen web engines. Based on App Catalogue v1.0.0.",
+  "version": "1.1.0",
+  "description": "Browse TizenBrew modules and Samsung TV setup guides for Tizen 3.0. English and Arabic navigation.",
   "packageType": "app",
   "appName": "App Catalogue Legacy",
   "appPath": "index.html",

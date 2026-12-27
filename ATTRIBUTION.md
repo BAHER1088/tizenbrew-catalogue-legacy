@@ -20,3 +20,7 @@ and talks to TizenBrew using the same messages as TizenBrew's own interface.
 | chiaki-ng (listed as unavailable) | AGPL-3.0 | https://github.com/streetpea/chiaki-ng |
 
 App names belong to their owners. Listing an app here is not an endorsement by its authors.
+
+## Expanded directory
+
+The [directory in the README](README.md#directory) links to the source for each additional entry. Each app retains its own terms. The catalogue contains original summaries and package identifiers. App code and media are not bundled.
