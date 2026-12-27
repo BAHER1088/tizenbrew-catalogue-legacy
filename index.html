@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+MIT License
+
+Copyright (c) 2026 James Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Catalogue Legacy</title>
+<style>
+/* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
+
+* { box-sizing: border-box; }
+html { font-size: 1.5625vw; background: #0f1420; }
+body {
+  margin: 0; background: #0f1420; color: #f2f4f8; overflow: hidden;
+  font-family: "SamsungOne", "Tizen Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  width: 100vw; height: 100vh;
+}
+#app { position: relative; width: 100%; height: 100%; }
+.top { display: flex; align-items: center;  padding: 0.9rem 2rem 0.6rem; }
+.brand { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em; margin-right: 1rem; }
+.tabs { display: flex;  }
+.tab { font-size: 0.85rem; padding: 0.35rem 1rem; border-radius: 2rem; color: #aab3c5; border: 0.12rem solid transparent; }
+.tab.active { color: #0f1420; background: #f2f4f8; }
+.conn { margin-left: auto; font-size: 0.6rem; color: #aab3c5; }
+.conn.bad { color: #ff7a7a; }
+
+#screen { position: absolute; top: 3.4rem; bottom: 1.6rem; left: 0; right: 0; overflow: hidden; padding: 0.4rem 2rem 1rem; }
+.scroller { height: 100%; overflow: hidden; padding: 0.5rem 0.6rem 1.5rem; margin: -0.5rem -0.6rem 0; }
+h2 { font-size: 0.95rem; margin: 0.6rem 0 0.5rem; color: #aab3c5; font-weight: 600; }
+.chips { display: flex;  flex-wrap: wrap; margin-bottom: 0.7rem; }
+.chip { font-size: 0.7rem; padding: 0.3rem 0.9rem; border-radius: 2rem; background: #182033; color: #aab3c5; border: 0.12rem solid transparent; }
+.chip.active { background: #212b42; color: #f2f4f8; border-color: #aab3c5; }
+
+.grid { display: flex;   }
+.grid.two {  }
+.card {
+  background: #182033; border-radius: 0.8rem; padding: 0.8rem 0.9rem; min-height: 6.6rem;
+  border: 0.15rem solid transparent; display: flex; flex-direction: column; 
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.card .row { display: flex; align-items: center;  }
+.mono { width: 1.9rem; height: 1.9rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: #0f1420; flex: none; }
+.mono.module { background: #4fb3ff; }
+.mono.standalone { background: #b48cff; }
+.mono.unavailable { background: #ff7a7a; }
+.card .name { font-size: 0.8rem; font-weight: 700; line-height: 1.15; }
+.card .summary { font-size: 0.6rem; color: #aab3c5; line-height: 1.35; }
+.badges { display: flex; flex-wrap: wrap;  margin-top: auto; }
+.badge { font-size: 0.5rem; padding: 0.12rem 0.45rem; border-radius: 0.3rem; background: #212b42; color: #aab3c5; }
+.badge.module { color: #4fb3ff; }
+.badge.standalone { color: #b48cff; }
+.badge.unavailable { color: #ff7a7a; }
+.badge.ok { color: #57d68d; }
+.badge.warn { color: #ffb347; }
+.badge.star { color: #ffcc33; }
+
+.focusable { outline: none; }
+.focused { border-color: #ffcc33 !important; box-shadow: 0 0 0 0.12rem #ffcc33, 0 0.4rem 1.4rem rgba(0,0,0,0.6); }
+.card.focused { transform: scale(1.04); background: #212b42; }
+.tab.focused, .chip.focused { color: #f2f4f8; }
+
+.empty { color: #aab3c5; font-size: 0.75rem; padding: 1.5rem 0; line-height: 1.5; max-width: 40rem; }
+
+/* details */
+.details { display: flex;   height: 100%; }
+.details .main h1 { font-size: 1.6rem; margin: 0.2rem 0 0.4rem; }
+.details .lead { font-size: 0.85rem; line-height: 1.4; margin: 0 0 0.6rem; }
+.details p { font-size: 0.7rem; line-height: 1.5; color: #f2f4f8; margin: 0 0 0.6rem; }
+.details ul { margin: 0 0 0.6rem; padding-left: 1.2rem; font-size: 0.7rem; line-height: 1.5; }
+.facts { background: #182033; border-radius: 0.8rem; padding: 0.8rem 1rem; font-size: 0.58rem; line-height: 1.45; overflow: hidden; }
+.facts dt { color: #aab3c5; margin-top: 0.4rem; }
+.facts dd { margin: 0; word-break: break-all; }
+.actions { display: flex;  margin: 0.8rem 0; flex-wrap: wrap; }
+.btn { font-size: 0.75rem; padding: 0.5rem 1.2rem; border-radius: 0.6rem; background: #212b42; color: #f2f4f8; border: 0.15rem solid transparent; font-weight: 600; }
+.btn.primary { background: #f2f4f8; color: #0f1420; }
+.btn.primary.focused { background: #ffcc33; }
+.btn.disabled { opacity: 0.45; }
+.note { font-size: 0.65rem; color: #aab3c5; line-height: 1.45; background: #182033; border-radius: 0.6rem; padding: 0.6rem 0.8rem; }
+.note.warn { color: #ffb347; }
+
+/* search */
+.search { display: flex;   height: 100%; }
+.query { font-size: 1rem; background: #182033; border-radius: 0.6rem; padding: 0.5rem 0.8rem; min-height: 2.2rem; margin-bottom: 0.6rem; }
+.query .placeholder { color: #aab3c5; }
+.keys { display: flex;   }
+.key { font-size: 0.75rem; text-align: center; padding: 0.45rem 0; border-radius: 0.4rem; background: #182033; border: 0.15rem solid transparent; }
+.key.wide {  }
+.key.focused { background: #ffcc33; color: #0f1420; }
+
+/* settings */
+.setting { display: flex; align-items: center; justify-content: space-between;  background: #182033; border-radius: 0.8rem; padding: 0.8rem 1rem; margin-bottom: 0.7rem; border: 0.15rem solid transparent; max-width: 52rem; }
+.setting .label { font-size: 0.8rem; font-weight: 600; }
+.setting .sub { font-size: 0.6rem; color: #aab3c5; margin-top: 0.2rem; line-height: 1.4; }
+.switch { font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.8rem; border-radius: 1rem; background: #212b42; color: #aab3c5; }
+.switch.on { background: #57d68d; color: #0f1420; }
+
+/* overlay dialog */
+#overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(5, 8, 14, 0.82); display: flex; align-items: center; justify-content: center; }
+#overlay[hidden] { display: none; }
+.dialog { background: #182033; border-radius: 1rem; padding: 1.2rem 1.6rem; width: 34rem; }
+.dialog h3 { margin: 0 0 0.7rem; font-size: 1rem; }
+.steps { list-style: none; padding: 0; margin: 0 0 0.6rem; font-size: 0.7rem; }
+.steps li { padding: 0.25rem 0; color: #aab3c5; }
+.steps li::before { display: inline-block; width: 1.3rem; content: "\25CB"; }
+.steps li.active { color: #f2f4f8; }
+.steps li.active::before { content: "\25D4"; color: #ffcc33; }
+.steps li.done { color: #57d68d; }
+.steps li.done::before { content: "\2713"; }
+.steps li.failed { color: #ff7a7a; }
+.steps li.failed::before { content: "\2715"; }
+.dialog .msg { font-size: 0.7rem; line-height: 1.45; margin: 0.4rem 0; }
+.dialog .msg.error { color: #ff7a7a; }
+.dialog .msg.success { color: #57d68d; }
+
+#toast { position: absolute; bottom: 2.4rem; left: 50%; transform: translateX(-50%); background: #212b42; padding: 0.5rem 1.2rem; border-radius: 0.6rem; font-size: 0.7rem; }
+.hint { position: absolute; bottom: 0.4rem; left: 2rem; font-size: 0.5rem; color: #aab3c5; }
+
+/* Legacy TV web engines lack Grid, custom properties and flex gap. */
+#app .focusable { cursor: pointer; }
+#screen .grid, .keys { flex-wrap: wrap; align-content: flex-start; }
+.grid { margin: 0 -0.38rem; }
+.grid .card { width: 23.6%; margin: 0.38rem 0.7%; min-width: 0; }
+.grid.two .card { width: 48%; margin: 0.38rem 1%; }
+.card .row { margin-bottom: 0.35rem; }
+.card .mono { margin-right: 0.55rem; }
+.card .summary { margin-bottom: 0.28rem; }
+.badges .badge { margin: 0.15rem 0.25rem 0 0; }
+.tab, .chip, .btn { margin-right: 0.5rem; }
+.tab { padding-left: 0.8rem; padding-right: 0.8rem; }
+.tab.active.focused, .chip.active.focused { color: #0f1420; background: #ffcc33; }
+.brand, .tabs, .tab { flex-shrink: 0; }
+.conn { padding-left: 0.4rem; text-align: right; line-height: 1.3; }
+.top { height: 3.3rem; }
+.search > div:first-child { width: 17rem; flex: 0 0 17rem; margin-right: 1.4rem; }
+.search > .scroller { flex: 1; min-width: 0; }
+.keys .key { width: 14.6%; margin: 1%; }
+.keys .key.wide { width: 31.2%; }
+.details .main { width: 56%; margin-right: 2.5%; }
+.details .facts { width: 41.5%; }
+.facts dl { margin: 0; }
+.setting > div:first-child { margin-right: 1rem; }
+.switch { flex-shrink: 0; }
+.note { margin-top: 0.5rem; }
+.note .package { display: block; font-size: 0.92rem; margin-top: 0.35rem; color: #ffcc33; word-break: break-all; }
+#boot { position: absolute; left: 2rem; top: 6rem; width: 58rem; padding: 1rem; background: #182033; color: #f2f4f8; font-size: 0.9rem; z-index: 3; }
+#boot[hidden] { display: none; }
+.offline .scroller { overflow-y: auto; }
+.offline .facts { overflow-y: auto; }
+.offline .hint { font-size: 0.63rem; }
+@media (max-aspect-ratio: 4/3) {
+  .offline .grid .card { width: 48%; margin: 0.38rem 1%; }
+  .offline .card .name { font-size: 1.25rem; }
+  .offline .card .summary, .offline .chip { font-size: 1rem; }
+  .offline .badge { font-size: 0.8rem; }
+  .offline .details { display: block; overflow: auto; }
+  .offline .details .main, .offline .details .facts { width: 100%; height: auto; margin: 0 0 1rem; font-size: 1.1rem; }
+  .offline .details p, .offline .note, .offline .note .package, .offline .btn, .offline .details ul { font-size: 1.15rem; }
+}
+
+</style>
+</head>
+<body>
+<div id="boot">Opening App Catalogue Legacy…</div>
+<script>
+window.onerror = function (message, file, line) {
+  var box = document.getElementById('boot');
+  if (!box.hidden) box.textContent = 'The catalogue could not start. ' + message + ' (line ' + line + ')';
+};
+</script>
+<div id="app">
+  <header class="top">
+    <div class="brand">App Catalogue</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="conn" id="conn" aria-live="polite"></div>
+  </header>
+  <main id="screen"></main>
+  <div id="overlay" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="hint" id="hint">Arrows: move &nbsp;·&nbsp; OK: select &nbsp;·&nbsp; Back: go back</div>
+</div>
+<script>
+/* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
+/* Pure helpers shared by the page, the build and the tests. No DOM, no network. */
+(function (root) {
+  'use strict';
+
+  // npm/<name> or npm/@scope/<name>, gh/<owner>/<repo>; optional @<version-or-ref>.
+  var NPM_NAME = '[a-z0-9][a-z0-9._~-]{0,213}';
+  var MODULE_ID_RE = new RegExp(
+    '^(?:npm/(?:@' + NPM_NAME + '/)?' + NPM_NAME +
+    '|gh/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100})' +
+    '(?:@[A-Za-z0-9._-]{1,64})?$'
+  );
+  // Tizen app id: <10-char package id>.<name>, or reverse-DNS for native packages.
+  var APP_ID_RE = /^[A-Za-z0-9]{1,30}(?:\.[A-Za-z0-9_-]{1,60}){1,4}$/;
+  var KINDS = ['module', 'standalone', 'unavailable'];
+  var STATUSES = ['verified', 'pending', 'upstream', 'unverified', 'unsupported'];
+  var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
+  var URL_RE = /^https:\/\/[^\s<>"']+$/;
+
+  function isValidModuleId(id) {
+    return typeof id === 'string' && id.length <= 260 && MODULE_ID_RE.test(id) && id.indexOf('..') === -1;
+  }
+
+  function isValidAppId(id) {
+    return typeof id === 'string' && APP_ID_RE.test(id);
+  }
+
+  // Strip a trailing @version so "npm/@scope/pkg@1.2.3" matches "npm/@scope/pkg".
+  function baseModuleId(id) {
+    if (typeof id !== 'string') return '';
+    var at = id.lastIndexOf('@');
+    var slash = id.lastIndexOf('/');
+    if (at > slash) return id.slice(0, at);
+    return id;
+  }
+
+  function sameModule(a, b) {
+    return baseModuleId(a).toLowerCase() === baseModuleId(b).toLowerCase();
+  }
+
+  function isText(v, max) {
+    return typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+  }
+
+  function validateCatalogue(cat) {
+    var errors = [];
+    function err(where, msg) { errors.push(where + ': ' + msg); }
+    if (!cat || typeof cat !== 'object') return ['catalogue: not an object'];
+    if (cat.schema !== 1) err('catalogue', 'schema must be 1');
+    if (!Array.isArray(cat.categories) || cat.categories.length === 0) err('catalogue', 'categories missing');
+    if (!Array.isArray(cat.apps) || cat.apps.length === 0) err('catalogue', 'apps missing');
+    if (errors.length) return errors;
+
+    var catIds = {};
+    cat.categories.forEach(function (c, i) {
+      if (!c || !SLUG_RE.test(c.id)) err('categories[' + i + ']', 'bad id');
+      else catIds[c.id] = true;
+      if (!c || !isText(c.name, 40)) err('categories[' + i + ']', 'bad name');
+    });
+
+    var seen = {};
+    var seenModules = {};
+    cat.apps.forEach(function (a, i) {
+      var w = 'apps[' + i + ']' + (a && a.id ? ' (' + a.id + ')' : '');
+      if (!a || typeof a !== 'object') return err(w, 'not an object');
+      if (!SLUG_RE.test(a.id || '')) err(w, 'bad id');
+      if (seen[a.id]) err(w, 'duplicate id');
+      seen[a.id] = true;
+      if (!isText(a.name, 60)) err(w, 'bad name');
+      if (KINDS.indexOf(a.kind) === -1) err(w, 'bad kind');
+      if (!catIds[a.category]) err(w, 'unknown category');
+      if (!isText(a.summary, 120)) err(w, 'bad summary');
+      if (!isText(a.description, 600)) err(w, 'bad description');
+      if (!Array.isArray(a.prerequisites) || a.prerequisites.some(function (p) { return !isText(p, 120); })) err(w, 'bad prerequisites');
+      if (typeof a.addable !== 'boolean') err(w, 'addable must be boolean');
+      if (!a.source || !isText(a.source.licence, 120) || !isText(a.source.package, 200)) err(w, 'source.licence/package required');
+      if (a.source && a.source.repo && !URL_RE.test(a.source.repo)) err(w, 'source.repo must be https URL or empty');
+      if (!isText(a.version, 40)) err(w, 'bad version');
+      if (!a.compatibility || STATUSES.indexOf(a.compatibility.status) === -1 || !isText(a.compatibility.note, 300)) err(w, 'bad compatibility');
+
+      if (a.kind === 'module') {
+        if (!isValidModuleId(a.moduleId)) err(w, 'invalid moduleId');
+        else {
+          var key = baseModuleId(a.moduleId).toLowerCase();
+          if (seenModules[key]) err(w, 'duplicate moduleId');
+          seenModules[key] = true;
+        }
+        if (a.appId !== undefined) err(w, 'module must not have appId');
+        if (a.addable && ['verified', 'pending'].indexOf(a.compatibility && a.compatibility.status) === -1) err(w, 'only verified/pending modules may be addable');
+      } else {
+        if (a.moduleId !== undefined) err(w, 'only modules have moduleId');
+        if (a.addable) err(w, 'only modules can be addable');
+        if (!isText(a.install, 300)) err(w, 'install route text required');
+      }
+      if (a.kind === 'standalone' && !isValidAppId(a.appId)) err(w, 'invalid appId');
+      if (a.kind === 'unavailable' && a.compatibility && a.compatibility.status !== 'unsupported') err(w, 'unavailable must be unsupported');
+    });
+    return errors;
+  }
+
+  var api = {
+    isValidModuleId: isValidModuleId,
+    isValidAppId: isValidAppId,
+    baseModuleId: baseModuleId,
+    sameModule: sameModule,
+    validateCatalogue: validateCatalogue
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TBLib = api;
+})(this);
+
+</script>
+<script>
+/* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
+window.TBCAT_BUILD = {"version":"1.0.1"};
+window.TBCAT_DATA = {
+ "schema": 1,
+ "checked": "2026-10-25",
+ "categories": [
+  {
+   "id": "video",
+   "name": "Video"
+  },
+  {
+   "id": "media",
+   "name": "Your media"
+  },
+  {
+   "id": "games",
+   "name": "Game streaming"
+  },
+  {
+   "id": "cast",
+   "name": "Casting"
+  },
+  {
+   "id": "web",
+   "name": "Web"
+  }
+ ],
+ "apps": [
+  {
+   "id": "tizentube",
+   "name": "TizenTube",
+   "kind": "module",
+   "moduleId": "npm/@foxreis/tizentube",
+   "category": "video",
+   "summary": "YouTube without ads or sponsor segments.",
+   "description": "Loads the YouTube TV site and changes it with a script: ads removed, SponsorBlock skipping, extra settings. It is a TizenBrew site modification, so it runs inside TizenBrew.",
+   "prerequisites": [],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/reisxd/TizenTube",
+    "package": "https://www.npmjs.com/package/@foxreis/tizentube",
+    "licence": "GPL-3.0-only"
+   },
+   "version": "1.15.2",
+   "compatibility": {
+    "status": "verified",
+    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5 before this catalogue existed."
+   }
+  },
+  {
+   "id": "twizen",
+   "name": "Twizen",
+   "kind": "module",
+   "moduleId": "npm/@jjg0/twizen",
+   "category": "video",
+   "summary": "A Twitch player built for the TV remote.",
+   "description": "Watch Twitch live streams and videos. A TizenBrew app module with its own small background service.",
+   "prerequisites": [
+    "A Twitch account is optional"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "",
+    "package": "https://www.npmjs.com/package/@jjg0/twizen",
+    "licence": "MIT"
+   },
+   "version": "0.3.3",
+   "compatibility": {
+    "status": "verified",
+    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5. The npm entry names no source repository."
+   }
+  },
+  {
+   "id": "jellyfin-glenlowland",
+   "name": "Jellyfin",
+   "kind": "module",
+   "moduleId": "npm/@glenlowland/jellyfin-tizen",
+   "category": "media",
+   "summary": "Jellyfin client: your own films, TV and music.",
+   "description": "The Jellyfin web client packaged as a TizenBrew app module. This build is no longer updated (last release November 2024); the Pindagus build below is maintained.",
+   "prerequisites": [
+    "A Jellyfin server on your network"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/GlenLowland/jellyfin-tizen-npm-publish",
+    "package": "https://www.npmjs.com/package/@glenlowland/jellyfin-tizen",
+    "licence": "Not declared in package.json (built from jellyfin-tizen and jellyfin-web)"
+   },
+   "version": "0.1.51",
+   "compatibility": {
+    "status": "verified",
+    "note": "Working on a QN90B (Tizen 6.5) with TizenBrew 2.0.5."
+   }
+  },
+  {
+   "id": "jellyfin-pindagus",
+   "name": "Jellyfin (maintained build)",
+   "kind": "module",
+   "moduleId": "npm/@pindagus/jellyfin-tizenbrew",
+   "category": "media",
+   "summary": "Up-to-date Jellyfin client for TizenBrew.",
+   "description": "Jellyfin web 12.2 packaged for TizenBrew, updated regularly. Use this or the older build, not both.",
+   "prerequisites": [
+    "A Jellyfin server on your network"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/Pindagus/jellyfin-tizenbrew",
+    "package": "https://www.npmjs.com/package/@pindagus/jellyfin-tizenbrew",
+    "licence": "MPL-2.0"
+   },
+   "version": "2.2.0",
+   "compatibility": {
+    "status": "pending",
+    "note": "Not yet opened on this TV."
+   }
+  },
+  {
+   "id": "moonfin-module",
+   "name": "Moonfin (TizenBrew)",
+   "kind": "module",
+   "moduleId": "gh/tenda96/moonfin-tizenbrew",
+   "category": "media",
+   "summary": "Moonfin, a modern Jellyfin and Emby client, as a module.",
+   "description": "Community repackaging of the official Moonfin Smart TV app as a TizenBrew module. Playback uses the browser player; the Samsung native player is not available in this build.",
+   "prerequisites": [
+    "A Jellyfin or Emby server on your network"
+   ],
+   "addable": true,
+   "source": {
+    "repo": "https://github.com/tenda96/moonfin-tizenbrew",
+    "package": "https://cdn.jsdelivr.net/gh/tenda96/moonfin-tizenbrew/package.json",
+    "licence": "MIT (packaging); Moonfin is MPL-2.0"
+   },
+   "version": "2.10.15",
+   "compatibility": {
+    "status": "pending",
+    "note": "Not yet opened on this TV."
+   }
+  },
+  {
+   "id": "moonfin-wgt",
+   "name": "Moonfin (standalone)",
+   "kind": "standalone",
+   "appId": "MoonfinApp.moonfin",
+   "category": "media",
+   "summary": "Official Moonfin app for Samsung TVs.",
+   "description": "The official Moonfin Smart TV build, a Jellyfin and Emby client with Samsung's native player. It is a separate TV app, not a TizenBrew module.",
+   "prerequisites": [
+    "A Jellyfin or Emby server on your network",
+    "A PC to sign and install it once"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/Moonfin-Client/Smart-TV",
+    "package": "https://github.com/Moonfin-Client/Smart-TV/releases/tag/2.10.0 (Moonfin_Tizen_Regular_v2.10.0.wgt)",
+    "licence": "MPL-2.0"
+   },
+   "version": "2.10.0",
+   "compatibility": {
+    "status": "upstream",
+    "note": "Upstream: Samsung Smart TVs 2017 and later. The release WGT is unsigned."
+   },
+   "install": "Sign Moonfin_Tizen_Regular_v2.10.0.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "kind": "standalone",
+   "appId": "MoonLightS.MoonlightWasm",
+   "category": "games",
+   "summary": "Stream games from your gaming PC.",
+   "description": "Moonlight game-streaming client for Samsung TVs. Plays games running on a PC with Sunshine (or NVIDIA GameStream). Pair a controller to the TV for play.",
+   "prerequisites": [
+    "A gaming PC running Sunshine on your network",
+    "A Bluetooth or USB controller"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/brightcraft/moonlight-tizen",
+    "package": "https://github.com/brightcraft/moonlight-tizen/releases/tag/v1.19.0 (Moonlight.wgt)",
+    "licence": "GPL-3.0"
+   },
+   "version": "1.19.0",
+   "compatibility": {
+    "status": "upstream",
+    "note": "Upstream: Tizen 5.5 or newer (2020 models onwards). Do not use Moonlight-ForceGM.wgt, which is for Tizen 9."
+   },
+   "install": "Re-sign Moonlight.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+  },
+  {
+   "id": "tessel",
+   "name": "Tessel",
+   "kind": "standalone",
+   "appId": "madebypatk.vlcweb",
+   "category": "media",
+   "summary": "Play files from network shares and USB drives.",
+   "description": "A media player (formerly VLC TV) that browses SMB, DLNA and WebDAV shares and USB storage.",
+   "prerequisites": [
+    "A network share or USB drive with media",
+    "A PC to sign and install it once"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/PatrickSt1991/tessel-tizen-tv",
+    "package": "https://github.com/PatrickSt1991/tessel-tizen-tv/releases (tessel.wgt, v1.31.0)",
+    "licence": "MIT"
+   },
+   "version": "1.31.0",
+   "compatibility": {
+    "status": "upstream",
+    "note": "Upstream: Tizen TVs from 2017 onward. Upstream asks you to re-sign tessel.wgt with your own certificate."
+   },
+   "install": "Re-sign tessel.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+  },
+  {
+   "id": "fcast-receiver",
+   "name": "FCast Receiver",
+   "kind": "standalone",
+   "appId": "qL5oFoTHoJ.FCastReceiver",
+   "category": "cast",
+   "summary": "Receive videos cast from Grayjay and other FCast apps.",
+   "description": "The official FCast receiver for Samsung TVs. Upstream has marked the Tizen receiver as deprecated.",
+   "prerequisites": [
+    "An FCast sender app such as Grayjay",
+    "A PC to sign and install it once"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/futo-org/fcast",
+    "package": "https://dl.fcast.org/tizen/1.0.0/FCastReceiver.wgt",
+    "licence": "No licence file found upstream"
+   },
+   "version": "1.0.0",
+   "compatibility": {
+    "status": "upstream",
+    "note": "Upstream: Tizen 5.0 (2019) and up. Deprecated by upstream."
+   },
+   "install": "Re-sign FCastReceiver.wgt with your own Samsung certificate on a PC, then install it with Apps2Samsung or TizenBrew Installer."
+  },
+  {
+   "id": "tizencast",
+   "name": "TizenCast",
+   "kind": "module",
+   "moduleId": "gh/BlindeCode/TizenCast",
+   "category": "cast",
+   "summary": "Community FCast receiver as a TizenBrew module. Not offered yet.",
+   "description": "An unofficial port of the FCast receiver. Its background service opens network listeners on the TV and runs with TizenBrew's full permissions. It is new (first published September 2026) and has not been reviewed or tested here, so this catalogue does not add it.",
+   "prerequisites": [
+    "An FCast sender app such as Grayjay"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/BlindeCode/TizenCast",
+    "package": "https://cdn.jsdelivr.net/gh/BlindeCode/TizenCast/package.json",
+    "licence": "MIT"
+   },
+   "version": "0.7.0",
+   "compatibility": {
+    "status": "unverified",
+    "note": "Not reviewed or tested. You can still add it yourself in TizenBrew's module manager as gh/BlindeCode/TizenCast."
+   }
+  },
+  {
+   "id": "overscan",
+   "name": "Overscan",
+   "kind": "standalone",
+   "appId": "org.apps2samsung.overscan",
+   "category": "web",
+   "summary": "A desktop-style web browser for the TV.",
+   "description": "Web browser from the Apps2Samsung project, built as a native .NET TV app (TPK). Not related to the Philips Hue project of the same name.",
+   "prerequisites": [
+    "A PC with Apps2Samsung to install it"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/Apps2Samsung/Overscan",
+    "package": "https://github.com/Apps2Samsung/Overscan/releases/tag/build-363c881 (Overscan-tizen6.tpk)",
+    "licence": "MIT"
+   },
+   "version": "0.2.0 (build-363c881)",
+   "compatibility": {
+    "status": "upstream",
+    "note": "Upstream lists Tizen 6.0 to 7.0; reports of it working on some 6.0 models and refused on others. Untested on Tizen 6.5."
+   },
+   "install": "Install Overscan-tizen6.tpk with Apps2Samsung on a PC, which signs it for your TV."
+  },
+  {
+   "id": "chiaki",
+   "name": "Chiaki (PlayStation Remote Play)",
+   "kind": "unavailable",
+   "category": "games",
+   "summary": "Not available for Samsung TVs.",
+   "description": "Chiaki and chiaki-ng stream PlayStation 4 and 5 games, but they only exist for desktop computers, Android and Steam Deck. There is no Tizen build and no TizenBrew module, so it cannot be installed on this TV.",
+   "prerequisites": [
+    "A PlayStation 4 or 5"
+   ],
+   "addable": false,
+   "source": {
+    "repo": "https://github.com/streetpea/chiaki-ng",
+    "package": "None for Tizen",
+    "licence": "AGPL-3.0 (desktop)"
+   },
+   "version": "None for Tizen",
+   "compatibility": {
+    "status": "unsupported",
+    "note": "Searched GitHub and npm on 2026-10-25: no Tizen port exists."
+   },
+   "install": "No installation route exists. Use Moonlight with a PC instead, or PlayStation Remote Play on another device."
+  }
+ ]
+};
+
+</script>
+<script>
+/* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
+/* Talks to TizenBrew's own service (ws://127.0.0.1:8081), using the same messages as TizenBrew's UI,
+ * and to the catalogue's helper service for standalone apps. Every call has a timeout and reports
+ * failure honestly; nothing here claims success without reading TizenBrew's module list back. */
+(function (root) {
+  'use strict';
+  var Lib = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.TBLib;
+
+  var Events = {
+    Ready: -1, AppControlData: 0, GetDebugStatus: 1, CanLaunchInDebug: 2, ReLaunchInDebug: 3,
+    GetModules: 4, LaunchModule: 5, StartService: 6, GetServiceStatuses: 7, Error: 8,
+    CanLaunchModules: 9, ModuleAction: 10
+  };
+
+  function CatalogueError(code, message) {
+    var e = new Error(message);
+    e.code = code;
+    return e;
+  }
+
+  function TBClient(opts) {
+    this.opts = Object.assign({
+      wsUrl: 'ws://127.0.0.1:8081',
+      moduleBase: 'http://127.0.0.1:8081/module/',
+      serviceBase: 'http://127.0.0.1:8093',
+      requestTimeout: 30000,
+      packageTimeout: 15000,
+      WebSocket: root.WebSocket,
+      fetch: root.fetch ? root.fetch.bind(root) : null,
+      navigate: function (url) { root.location.href = url; },
+      wait: function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    }, opts || {});
+    this.socket = null;
+    this.waiters = [];
+    this.modules = null;
+    this.busy = false;
+  }
+
+  TBClient.prototype.connect = function () {
+    var self = this;
+    if (self.socket && self.socket.readyState === 1) return Promise.resolve();
+    if (self.connecting) return self.connecting;
+    self.connecting = new Promise(function (resolve, reject) {
+      var ws;
+      try { ws = new self.opts.WebSocket(self.opts.wsUrl); } catch (e) {
+        self.connecting = null;
+        return reject(CatalogueError('no-service', 'Cannot reach TizenBrew’s service.'));
+      }
+      var timer = setTimeout(function () {
+        self.connecting = null;
+        try { ws.close(); } catch (e) {}
+        reject(CatalogueError('no-service', 'TizenBrew’s service did not answer.'));
+      }, 8000);
+      ws.onopen = function () { clearTimeout(timer); self.socket = ws; self.connecting = null; resolve(); };
+      ws.onerror = function () {
+        clearTimeout(timer); self.connecting = null;
+        reject(CatalogueError('no-service', 'Cannot reach TizenBrew’s service. Open the catalogue from TizenBrew.'));
+      };
+      ws.onclose = function () { if (self.socket === ws) self.socket = null; };
+      ws.onmessage = function (ev) { self._onMessage(ev.data); };
+    });
+    return self.connecting;
+  };
+
+  TBClient.prototype._onMessage = function (raw) {
+    var msg;
+    try { msg = JSON.parse(raw); } catch (e) { return; }
+    var remaining = [];
+    var handled = false;
+    this.waiters.forEach(function (w) {
+      if (!handled && w.type === msg.type) { handled = true; w.resolve(msg.payload); }
+      else if (msg.type === Events.Error && !handled) { handled = true; w.reject(CatalogueError('tb-error', String(msg.payload))); }
+      else remaining.push(w);
+    });
+    this.waiters = remaining;
+  };
+
+  TBClient.prototype._send = function (type, payload) {
+    if (!this.socket || this.socket.readyState !== 1) throw CatalogueError('no-service', 'Not connected to TizenBrew.');
+    this.socket.send(JSON.stringify({ type: type, payload: payload }));
+  };
+
+  TBClient.prototype._request = function (type, payload, timeoutMs) {
+    var self = this;
+    return self.connect().then(function () {
+      return new Promise(function (resolve, reject) {
+        var w = { type: type };
+        var timer = setTimeout(function () {
+          self.waiters = self.waiters.filter(function (x) { return x !== w; });
+          reject(CatalogueError('timeout', 'TizenBrew took too long to answer.'));
+        }, timeoutMs || self.opts.requestTimeout);
+        w.resolve = function (p) { clearTimeout(timer); resolve(p); };
+        w.reject = function (e) { clearTimeout(timer); reject(e); };
+        self.waiters.push(w);
+        self._send(type, payload);
+      });
+    });
+  };
+
+  // reload=true makes TizenBrew re-read every module's package.json (as its own UI does after a change).
+  TBClient.prototype.getModules = function (reload) {
+    var self = this;
+    var attempt = function (n) {
+      return self._request(Events.GetModules, reload ? true : undefined).then(function (list) {
+        if (list === null && n < 20) return self.opts.wait(500).then(function () { return attempt(n + 1); });
+        if (!Array.isArray(list)) throw CatalogueError('bad-reply', 'TizenBrew sent an unexpected module list.');
+        self.modules = list;
+        return list;
+      });
+    };
+    return attempt(0);
+  };
+
+  TBClient.prototype.findInstalled = function (moduleId) {
+    if (!this.modules) return null;
+    for (var i = 0; i < this.modules.length; i++) {
+      if (Lib.sameModule(this.modules[i].fullName, moduleId)) return this.modules[i];
+    }
+    return null;
+  };
+
+  // Fetch the module's package.json through TizenBrew's own proxy (same origin as this page).
+  TBClient.prototype.checkPackage = function (moduleId) {
+    var self = this;
+    var url = self.opts.moduleBase + encodeURIComponent(moduleId) + '/package.json';
+    var timeout = new Promise(function (_, reject) {
+      setTimeout(function () { reject(CatalogueError('network', 'Could not download the package details (no answer from jsDelivr).')); }, self.opts.packageTimeout);
+    });
+    var get = self.opts.fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (text) {
+      var pkg;
+      try { pkg = JSON.parse(text); } catch (e) {
+        throw CatalogueError('not-found', 'The package was not found on jsDelivr.');
+      }
+      if (!pkg || (pkg.packageType !== 'app' && pkg.packageType !== 'mods')) {
+        throw CatalogueError('not-module', 'This package is not a TizenBrew module.');
+      }
+      return pkg;
+    }, function () {
+      throw CatalogueError('network', 'Could not download the package details.');
+    });
+    return Promise.race([get, timeout]);
+  };
+
+  /* Add a module. onStep(stepId, label) reports real progress. Resolves with the module entry that
+   * TizenBrew itself reports; rejects with a CatalogueError and leaves the config as it was found. */
+  TBClient.prototype.addModule = function (moduleId, onStep) {
+    var self = this;
+    var step = onStep || function () {};
+    if (!Lib.isValidModuleId(moduleId)) return Promise.reject(CatalogueError('invalid-id', 'This entry has an invalid package name.'));
+    if (self.busy) return Promise.reject(CatalogueError('busy', 'Another change is still running.'));
+    self.busy = true;
+    var wasPresent = false;
+    var sent = false;
+    return Promise.resolve()
+      .then(function () { step('connect', 'Connecting to TizenBrew'); return self.getModules(false); })
+      .then(function () {
+        var existing = self.findInstalled(moduleId);
+        if (existing && existing.appName !== 'Unknown Module') return { already: true, module: existing };
+        wasPresent = !!existing;
+        step('check', 'Checking the package on jsDelivr');
+        return self.checkPackage(moduleId).then(function () {
+          step('save', 'Saving it in TizenBrew');
+          if (!wasPresent) { self._send(Events.ModuleAction, { action: 'add', module: moduleId }); sent = true; }
+          step('reload', 'Reloading TizenBrew’s module list');
+          return self.getModules(true);
+        }).then(function () {
+          step('verify', 'Confirming it was added');
+          var mod = self.findInstalled(moduleId);
+          if (!mod) throw CatalogueError('not-saved', 'TizenBrew did not save the module.');
+          if (mod.appName === 'Unknown Module') throw CatalogueError('load-failed', 'TizenBrew saved the module but could not load it.');
+          return { already: false, module: mod };
+        });
+      })
+      .then(function (result) { self.busy = false; return result; }, function (err) {
+        // Undo only what this call added, so a failed add leaves TizenBrew as it was.
+        var undo = Promise.resolve();
+        if (sent && !wasPresent) {
+          undo = Promise.resolve().then(function () {
+            self._send(Events.ModuleAction, { action: 'remove', module: moduleId });
+            return self.getModules(true);
+          }).catch(function () {});
+        }
+        return undo.then(function () { self.busy = false; throw err; });
+      });
+  };
+
+  /* Open a module that TizenBrew already knows, the way TizenBrew's UI does. */
+  TBClient.prototype.launchModule = function (moduleId) {
+    var self = this;
+    return self.getModules(false).then(function () {
+      var mod = self.findInstalled(moduleId);
+      if (!mod) throw CatalogueError('not-added', 'Add this app before opening it.');
+      if (!mod.appPath || mod.appName === 'Unknown Module') throw CatalogueError('load-failed', 'TizenBrew could not load this module. Try again later.');
+      if (mod.packageType === 'mods' && mod.evaluateScriptOnDocumentStart) {
+        // TizenBrew answers with LaunchModule once its script is ready to inject.
+        return self._request(Events.LaunchModule, mod, 15000).then(function () { self.opts.navigate(mod.appPath); return mod; });
+      }
+      self._send(Events.LaunchModule, mod);
+      return self.opts.wait(400).then(function () { self.opts.navigate(mod.appPath); return mod; });
+    });
+  };
+
+  TBClient.prototype.setAutoLaunch = function (moduleId) {
+    var self = this;
+    if (moduleId !== '' && !Lib.isValidModuleId(moduleId)) return Promise.reject(CatalogueError('invalid-id', 'Invalid module name.'));
+    return self.connect().then(function () { self._send(Events.ModuleAction, { action: 'autolaunch', module: moduleId }); });
+  };
+
+  TBClient.prototype._service = function (method, path) {
+    var self = this;
+    var timeout = new Promise(function (_, reject) {
+      setTimeout(function () { reject(CatalogueError('no-helper', 'The catalogue helper did not answer.')); }, 6000);
+    });
+    var call = self.opts.fetch(self.opts.serviceBase + path, { method: method, cache: 'no-store' })
+      .then(function (r) { return r.json(); }, function () {
+        throw CatalogueError('no-helper', 'The catalogue helper is not running. Reopen the catalogue from TizenBrew.');
+      })
+      .then(function (body) {
+        if (!body || body.ok === false && !('installed' in body)) throw CatalogueError('helper-error', (body && body.error) || 'Helper error.');
+        return body;
+      });
+    return Promise.race([call, timeout]);
+  };
+
+  TBClient.prototype.standaloneStatus = function (appId) {
+    if (!Lib.isValidAppId(appId)) return Promise.reject(CatalogueError('invalid-id', 'Invalid app id.'));
+    return this._service('GET', '/apps/' + encodeURIComponent(appId));
+  };
+
+  TBClient.prototype.openStandalone = function (appId) {
+    if (!Lib.isValidAppId(appId)) return Promise.reject(CatalogueError('invalid-id', 'Invalid app id.'));
+    return this._service('POST', '/apps/' + encodeURIComponent(appId) + '/launch').then(function (body) {
+      if (!body.ok) throw CatalogueError('launch-failed', body.error || 'The TV did not open the app.');
+      return body;
+    });
+  };
+
+  TBClient.prototype.currentAutoLaunch = function () {
+    return this._service('GET', '/autolaunch').then(function (b) { return b.autoLaunchModule || ''; });
+  };
+
+  TBClient.Events = Events;
+  if (typeof module !== 'undefined' && module.exports) module.exports = TBClient;
+  else root.TBClient = TBClient;
+})(this);
+
+</script>
+<script>
+/* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
+/* TV interface: D-pad focus engine, screens, dialogs. All text is set with textContent. */
+(function () {
+  'use strict';
+  var DATA = window.TBCAT_DATA;
+  var BUILD = window.TBCAT_BUILD || { version: 'dev' };
+  var Lib = window.TBLib;
+
+  var inTizenBrew = location.port === '8081' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+
+  var client = new window.TBClient({
+    wsUrl: 'ws://' + location.host,
+    moduleBase: location.origin + '/module/',
+    serviceBase: 'http://127.0.0.1:8093'
+  });
+
+  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, BACK: 10009, ESC: 27, BACKSPACE: 8 };
+  var TABS = [
+    { id: 'browse', label: 'Browse' },
+    { id: 'search', label: 'Search' },
+    { id: 'installed', label: 'Installed' },
+    { id: 'favourites', label: 'Favourites' },
+    { id: 'settings', label: 'Settings' }
+  ];
+  if (!inTizenBrew) {
+    TABS = TABS.filter(function (t) { return t.id !== 'installed' && t.id !== 'settings'; });
+    document.body.className = 'offline';
+    document.getElementById('hint').textContent = 'Click an app for its module name, or use the arrow keys and Enter. Press Esc to go back.';
+  }
+  var CAT_NAME = {};
+  DATA.categories.forEach(function (c) { CAT_NAME[c.id] = c.name; });
+  var TYPE_LABEL = { module: 'TizenBrew module', standalone: 'Standalone app', unavailable: 'Not available' };
+  var STATUS_LABEL = {
+    verified: ['Tested on QN90B (Tizen 6.5)', 'ok'],
+    pending: ['Untested on older TVs', 'warn'],
+    upstream: ['Check version requirements', ''],
+    unverified: ['Not reviewed', 'warn'],
+    unsupported: ['Not supported', 'unavailable']
+  };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('tbcat:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('tbcat:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var state = {
+    tab: 'browse',
+    category: 'all',
+    query: '',
+    detail: null,          // entry being shown in details
+    detailFrom: null,      // focus id to return to
+    favs: store.get('favs', []),
+    standalone: {},        // appId -> {installed, running} | {error}
+    autolaunch: null,      // current autoLaunchModule or null if unknown
+    conn: 'connecting',
+    dialog: null
+  };
+  var focusMemory = {};
+  var focused = null;
+
+  /* ---------- small DOM helpers ---------- */
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === undefined || v === null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'onSelect') {
+        el._onSelect = v;
+        el.onclick = function () { setFocus(el); v(); };
+      }
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  function focusable(tag, fid, cls, onSelect, children, attrs) {
+    var a = Object.assign({ class: 'focusable ' + (cls || ''), 'data-fid': fid, onSelect: onSelect }, attrs || {});
+    return h(tag, a, children);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- focus engine ---------- */
+  function candidates() {
+    var scope = state.dialog ? $('overlay') : document.getElementById('app');
+    return Array.prototype.slice.call(scope.querySelectorAll('.focusable')).filter(function (el) {
+      return el.offsetParent !== null || el === focused;
+    });
+  }
+  function setFocus(el) {
+    if (!el) return;
+    if (focused) focused.classList.remove('focused');
+    focused = el;
+    el.classList.add('focused');
+    if (!state.dialog) focusMemory[screenKey()] = el.getAttribute('data-fid');
+    var parent = el.parentNode;
+    while (parent && parent !== document.body) {
+      if (parent.classList && parent.classList.contains('scroller')) {
+        var box = parent.getBoundingClientRect(), r = el.getBoundingClientRect();
+        var pad = Math.round(window.innerWidth / 105);
+        if (r.top < box.top + pad) parent.scrollTop -= box.top + pad - r.top;
+        else if (r.bottom > box.bottom - pad) parent.scrollTop += r.bottom - box.bottom + pad;
+        break;
+      }
+      parent = parent.parentNode;
+    }
+  }
+  function focusFid(fid) {
+    var list = candidates();
+    for (var i = 0; i < list.length; i++) if (list[i].getAttribute('data-fid') === fid) { setFocus(list[i]); return true; }
+    return false;
+  }
+  function focusFirst(preferSelector) {
+    var scope = state.dialog ? $('overlay') : $('screen');
+    var el = (preferSelector && scope.querySelector(preferSelector)) || scope.querySelector('.focusable') || candidates()[0];
+    setFocus(el);
+  }
+  function move(dir) {
+    var list = candidates();
+    if (!focused || list.indexOf(focused) === -1) return focusFirst();
+    var r = focused.getBoundingClientRect();
+    var best = null;
+    var bestScore = Infinity;
+    list.forEach(function (el) {
+      if (el === focused) return;
+      var c = el.getBoundingClientRect();
+      var primary, overlap, gap;
+      if (dir === 'right' || dir === 'left') {
+        primary = dir === 'right' ? c.left - r.right : r.left - c.right;
+        if (primary < -4) return;
+        overlap = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
+        gap = overlap > 0 ? 0 : Math.abs((c.top + c.bottom) / 2 - (r.top + r.bottom) / 2);
+      } else {
+        primary = dir === 'down' ? c.top - r.bottom : r.top - c.bottom;
+        if (primary < -4) return;
+        overlap = Math.min(r.right, c.right) - Math.max(r.left, c.left);
+        gap = overlap > 0 ? Math.abs(c.left - r.left) * 0.1 : Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2);
+      }
+      var score = Math.max(primary, 0) + gap * 3;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) setFocus(best);
+  }
+
+  /* ---------- status helpers ---------- */
+  function isFav(id) { return state.favs.indexOf(id) !== -1; }
+  function toggleFav(entry) {
+    if (isFav(entry.id)) state.favs = state.favs.filter(function (x) { return x !== entry.id; });
+    else state.favs = state.favs.concat([entry.id]);
+    store.set('favs', state.favs);
+    toast(isFav(entry.id) ? entry.name + ' added to Favourites' : entry.name + ' removed from Favourites');
+  }
+  function moduleEntryStatus(entry) {
+    if (entry.kind !== 'module') return null;
+    if (!client.modules) return 'unknown';
+    var m = client.findInstalled(entry.moduleId);
+    if (!m) return 'not-added';
+    return m.appName === 'Unknown Module' ? 'broken' : 'added';
+  }
+  function standaloneStatus(entry) {
+    return entry.kind === 'standalone' ? state.standalone[entry.appId] : null;
+  }
+  function refreshStandalone(entries) {
+    var list = (entries || DATA.apps).filter(function (a) { return a.kind === 'standalone'; });
+    return Promise.all(list.map(function (a) {
+      return client.standaloneStatus(a.appId).then(function (s) { state.standalone[a.appId] = s; }, function (e) {
+        state.standalone[a.appId] = { error: e.message };
+      });
+    }));
+  }
+  function selfModuleId() {
+    var m = /^\/module\/([^\/]+)\//.exec(location.pathname);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  /* ---------- cards ---------- */
+  function badgesFor(entry) {
+    var out = [h('span', { class: 'badge type ' + entry.kind, text: TYPE_LABEL[entry.kind] })];
+    var ms = moduleEntryStatus(entry);
+    if (ms === 'added') out.push(h('span', { class: 'badge ok', text: 'Added' }));
+    if (ms === 'broken') out.push(h('span', { class: 'badge warn', text: 'Added, not loading' }));
+    var ss = standaloneStatus(entry);
+    if (ss && ss.installed) out.push(h('span', { class: 'badge ok', text: 'Installed' }));
+    if (entry.compatibility && entry.compatibility.status === 'verified') out.push(h('span', { class: 'badge', text: 'Tested on 6.5 only' }));
+    if (entry.compatibility && entry.compatibility.status !== 'verified') {
+      var s = STATUS_LABEL[entry.compatibility.status];
+      out.push(h('span', { class: 'badge ' + s[1], text: s[0] }));
+    }
+    if (isFav(entry.id)) out.push(h('span', { class: 'badge star', text: '★ Favourite' }));
+    return out;
+  }
+  function card(entry, fidPrefix) {
+    var fid = fidPrefix + ':' + entry.id;
+    return focusable('div', fid, 'card', function () { openDetails(entry, fid); }, [
+      h('div', { class: 'row' }, [
+        h('div', { class: 'mono ' + entry.kind, text: entry.name.charAt(0).toUpperCase() }),
+        h('div', { class: 'name', text: entry.name })
+      ]),
+      h('div', { class: 'summary', text: entry.summary }),
+      h('div', { class: 'badges' }, badgesFor(entry))
+    ], { 'data-entry': entry.id });
+  }
+  function grid(entries, fidPrefix, cls) {
+    return h('div', { class: 'grid ' + (cls || '') }, entries.map(function (e) { return card(e, fidPrefix); }));
+  }
+
+  /* ---------- screens ---------- */
+  function screenKey() { return state.detail ? 'detail:' + state.detail.id : state.tab; }
+
+  function renderTabs() {
+    var tabs = $('tabs');
+    tabs.textContent = '';
+    TABS.forEach(function (t) {
+      tabs.appendChild(focusable('div', 'tab:' + t.id, 'tab' + (state.tab === t.id && !state.detail ? ' active' : ''), function () {
+        state.detail = null;
+        state.tab = t.id;
+        render(true);
+      }, [t.label]));
+    });
+  }
+
+  function renderConn() {
+    var el = $('conn');
+    if (!inTizenBrew) { el.textContent = 'Offline guide  ·  TizenBrew'; el.className = 'conn'; return; }
+    el.className = 'conn' + (state.conn === 'ok' ? '' : ' bad');
+    if (state.conn === 'ok') el.textContent = 'Connected to TizenBrew · ' + client.modules.length + ' modules added';
+    else if (state.conn === 'connecting') el.textContent = 'Connecting to TizenBrew…';
+    else el.textContent = state.conn;
+  }
+
+  function browseScreen() {
+    var cats = [{ id: 'all', name: 'All apps' }].concat(DATA.categories);
+    var chips = h('div', { class: 'chips' }, cats.map(function (c) {
+      return focusable('div', 'chip:' + c.id, 'chip' + (state.category === c.id ? ' active' : ''), function () {
+        state.category = c.id;
+        render(false);
+        focusFid('chip:' + c.id);
+      }, [c.name]);
+    }));
+    var entries = DATA.apps.filter(function (a) { return state.category === 'all' || a.category === state.category; });
+    return h('div', { class: 'scroller' }, [chips, grid(entries, 'browse')]);
+  }
+
+  function matches(entry, q) {
+    var hay = (entry.name + ' ' + entry.summary + ' ' + entry.description + ' ' + CAT_NAME[entry.category] + ' ' + TYPE_LABEL[entry.kind]).toLowerCase();
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+  // Name matches first (prefix before substring), then matches found only in the text; stable otherwise.
+  function rank(list, q) {
+    var w = q.trim().toLowerCase();
+    var score = function (a) { var n = a.name.toLowerCase(); return n.indexOf(w) === 0 ? 0 : n.indexOf(w) !== -1 ? 1 : 2; };
+    return list.map(function (a, i) { return [score(a), i, a]; })
+      .sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; })
+      .map(function (x) { return x[2]; });
+  }
+  function searchScreen() {
+    var q = state.query;
+    var keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+    var pad = h('div', { class: 'keys' }, keys.map(function (k) {
+      return focusable('div', 'key:' + k, 'key', function () { setQuery(q + k.toLowerCase()); }, [k]);
+    }).concat([
+      focusable('div', 'key:space', 'key wide', function () { setQuery(q + ' '); }, ['Space']),
+      focusable('div', 'key:del', 'key wide', function () { setQuery(q.slice(0, -1)); }, ['⌫ Delete']),
+      focusable('div', 'key:clear', 'key wide', function () { setQuery(''); }, ['Clear'])
+    ]));
+    var results = q.trim() ? rank(DATA.apps.filter(function (a) { return matches(a, q); }), q) : [];
+    var right = q.trim()
+      ? (results.length ? grid(results, 'search', 'two') : h('div', { class: 'empty', text: 'Nothing matches “' + q.trim() + '”. Try a shorter word, such as “jelly” or “game”.' }))
+      : h('div', { class: 'empty', text: 'Type part of an app name or what it does, for example “youtube”, “jellyfin” or “games”.' });
+    return h('div', { class: 'search' }, [
+      h('div', null, [
+        h('div', { class: 'query' }, [q ? q : h('span', { class: 'placeholder', text: 'Search apps' })]),
+        pad
+      ]),
+      h('div', { class: 'scroller' }, [h('h2', { text: q.trim() ? results.length + ' result' + (results.length === 1 ? '' : 's') : 'Results' }), right])
+    ]);
+  }
+  function setQuery(q) {
+    var fid = focused && focused.getAttribute('data-fid');
+    state.query = q.slice(0, 40);
+    render(false);
+    if (fid) focusFid(fid);
+  }
+
+  function externalEntry(mod) {
+    return {
+      id: 'ext-' + mod.fullName.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40),
+      name: mod.appName || mod.name,
+      kind: 'module',
+      moduleId: mod.fullName,
+      category: null,
+      summary: mod.description || 'Added in TizenBrew. Not part of this catalogue.',
+      description: (mod.description || 'This module was added in TizenBrew directly.') + ' It is not part of this catalogue, so there is no extra information about it here.',
+      prerequisites: [],
+      addable: false,
+      external: true,
+      source: { repo: '', package: mod.fullName, licence: 'See the package' },
+      version: mod.version || 'unknown',
+      compatibility: { status: 'unverified', note: 'Not part of this catalogue.' }
+    };
+  }
+  function installedScreen() {
+    var parts = [];
+    if (!client.modules) {
+      parts.push(h('div', { class: 'empty', text: 'Waiting for TizenBrew’s module list…' }));
+    } else {
+      var self = selfModuleId();
+      var mods = client.modules.filter(function (m) { return !self || !Lib.sameModule(m.fullName, self); });
+      var entries = mods.map(function (m) {
+        var known = DATA.apps.filter(function (a) { return a.kind === 'module' && Lib.sameModule(a.moduleId, m.fullName); })[0];
+        return known || externalEntry(m);
+      });
+      parts.push(h('h2', { text: 'TizenBrew modules (' + entries.length + ')' }));
+      parts.push(entries.length ? grid(entries, 'inst') : h('div', { class: 'empty', text: 'No modules added yet. Pick one in Browse and choose Add.' }));
+    }
+    var standalone = DATA.apps.filter(function (a) { return a.kind === 'standalone'; });
+    var installed = standalone.filter(function (a) { return state.standalone[a.appId] && state.standalone[a.appId].installed; });
+    var unknown = standalone.filter(function (a) { return !state.standalone[a.appId] || state.standalone[a.appId].error; });
+    parts.push(h('h2', { text: 'Standalone apps from this catalogue on this TV (' + installed.length + ')' }));
+    if (installed.length) parts.push(grid(installed, 'inst-sa'));
+    else if (unknown.length === standalone.length) parts.push(h('div', { class: 'empty', text: 'Could not ask the TV which standalone apps are installed. ' + ((state.standalone[standalone[0].appId] || {}).error || 'Checking…') }));
+    else parts.push(h('div', { class: 'empty', text: 'None of the catalogue’s standalone apps are installed. Their details pages explain how to install them from a PC.' }));
+    return h('div', { class: 'scroller' }, parts);
+  }
+
+  function favouritesScreen() {
+    var entries = DATA.apps.filter(function (a) { return isFav(a.id); });
+    if (!entries.length) return h('div', { class: 'empty', text: 'No favourites yet. Open an app’s details and choose “Add to Favourites”.' });
+    return h('div', { class: 'scroller' }, [grid(entries, 'fav')]);
+  }
+
+  function settingsScreen() {
+    var self = selfModuleId();
+    var on = state.autolaunch !== null && self && Lib.sameModule(state.autolaunch, self);
+    var autoSub = state.autolaunch === null
+      ? 'Checking the current setting…'
+      : on ? 'On. Reopening TizenBrew brings you straight here. Press Up while TizenBrew starts to reach its own home screen.'
+        : 'Off. ' + (state.autolaunch ? 'TizenBrew currently opens ' + state.autolaunch + ' at start; turning this on remembers that and restores it when you turn it off.' : 'TizenBrew opens its own home screen at start.');
+    return h('div', { class: 'scroller' }, [
+      focusable('div', 'set:auto', 'setting', function () { toggleAutolaunch(!on); }, [
+        h('div', null, [h('div', { class: 'label', text: 'Open the catalogue when TizenBrew starts' }), h('div', { class: 'sub', text: autoSub })]),
+        h('div', { class: 'switch' + (on ? ' on' : ''), text: on ? 'ON' : 'OFF' })
+      ]),
+      focusable('div', 'set:reload', 'setting', function () { reconnect(true); }, [
+        h('div', null, [h('div', { class: 'label', text: 'Refresh' }), h('div', { class: 'sub', text: 'Reconnect to TizenBrew, reload its module list and ask the TV which standalone apps are installed.' })])
+      ]),
+      h('div', { class: 'setting' }, [
+        h('div', null, [
+          h('div', { class: 'label', text: 'Getting back to the catalogue' }),
+          h('div', { class: 'sub', text: 'Apps opened from here replace the catalogue on screen. To come back, leave the app (Back or Home), then open TizenBrew again. With the setting above on, the catalogue opens by itself; otherwise choose it on TizenBrew’s home screen.' })
+        ])
+      ]),
+      h('div', { class: 'setting' }, [
+        h('div', null, [
+          h('div', { class: 'label', text: 'About' }),
+          h('div', { class: 'sub', text: 'App Catalogue ' + BUILD.version + ' · catalogue checked ' + DATA.checked + ' · ' + DATA.apps.length + ' entries. Each entry lists its upstream source and licence. This catalogue does not install standalone apps; it shows how.' })
+        ])
+      ])
+    ]);
+  }
+
+  function detailsScreen(entry) {
+    var ms = moduleEntryStatus(entry);
+    var ss = standaloneStatus(entry);
+    var actions = [];
+    var notes = [];
+    if (entry.kind === 'module' && entry.moduleId && entry.addable) {
+      var gh = entry.moduleId.indexOf('gh/') === 0;
+      notes.push(h('div', { class: 'note' }, [
+        h('div', { text: 'On the TV, choose Module Manager → Add ' + (gh ? 'GitHub' : 'NPM') + ' Module and enter' }),
+        h('code', { class: 'package', text: entry.moduleId.slice(entry.moduleId.indexOf('/') + 1) })
+      ]));
+    }
+    if (!inTizenBrew) {
+      if (!entry.addable) notes.push(h('div', { class: 'note', text: entry.install || entry.compatibility.note }));
+    } else if (entry.kind === 'module') {
+      if (ms === 'added' || ms === 'broken') actions.push(focusable('div', 'act:open', 'btn primary', function () { openModule(entry); }, ['Open']));
+      else if (entry.addable && ms !== 'unknown') actions.push(focusable('div', 'act:add', 'btn primary', function () { addModule(entry); }, ['Add to TizenBrew']));
+      else if (!entry.external && !entry.addable) notes.push(h('div', { class: 'note warn', text: 'This catalogue does not add this module. ' + entry.compatibility.note }));
+      if (ms === 'unknown') notes.push(h('div', { class: 'note warn', text: 'Not connected to TizenBrew, so Add and Open are unavailable. ' + (state.conn === 'ok' ? '' : state.conn) }));
+      if (ms === 'broken') notes.push(h('div', { class: 'note warn', text: 'TizenBrew has this module but could not load its details last time (often a network problem).' }));
+    } else if (entry.kind === 'standalone') {
+      if (ss && ss.installed) actions.push(focusable('div', 'act:open', 'btn primary', function () { openStandalone(entry); }, ['Open']));
+      notes.push(h('div', { class: 'note' }, [
+        h('div', { text: ss === undefined ? 'Checking whether it is installed…' : ss.error ? 'Could not check whether it is installed: ' + ss.error : ss.installed ? 'Installed on this TV' + (ss.version ? ' (version ' + ss.version + ')' : '') + '.' : 'Not installed on this TV.' }),
+        h('div', { text: 'This is a separate TV app, not a TizenBrew module, so it cannot be added from here. How to install: ' + entry.install })
+      ]));
+    } else {
+      notes.push(h('div', { class: 'note warn', text: entry.install }));
+    }
+    if (!entry.external) actions.push(focusable('div', 'act:fav', 'btn', function () { toggleFav(entry); render(false); focusFid('act:fav'); }, [isFav(entry.id) ? '★ Remove from Favourites' : '☆ Add to Favourites']));
+    actions.push(focusable('div', 'act:back', 'btn', function () { goBack(); }, ['Back']));
+
+    var facts = [
+      ['Type', TYPE_LABEL[entry.kind]],
+      entry.category ? ['Category', CAT_NAME[entry.category]] : null,
+      entry.moduleId ? ['TizenBrew module name', entry.moduleId] : null,
+      entry.appId ? ['TV app id', entry.appId] : null,
+      ['Version checked', entry.version],
+      ['Compatibility', STATUS_LABEL[entry.compatibility.status][0] + '. ' + entry.compatibility.note],
+      entry.source.repo ? ['Source', entry.source.repo] : null,
+      ['Package', entry.source.package],
+      ['Licence', entry.source.licence]
+    ].filter(Boolean);
+    var dl = h('dl', null, []);
+    facts.forEach(function (f) { dl.appendChild(h('dt', { text: f[0] })); dl.appendChild(h('dd', { text: f[1] })); });
+
+    return h('div', { class: 'details' }, [
+      h('div', { class: 'main scroller' }, [
+        h('div', { class: 'badges' }, badgesFor(entry)),
+        h('h1', { text: entry.name }),
+        h('p', { class: 'lead', text: entry.summary }),
+        h('div', { class: 'actions' }, actions),
+        h('p', { text: entry.description }),
+        entry.prerequisites.length ? h('h2', { text: 'You will need' }) : null,
+        entry.prerequisites.length ? h('ul', null, entry.prerequisites.map(function (p) { return h('li', { text: p }); })) : null
+      ].concat(notes)),
+      h('div', { class: 'facts' }, [dl])
+    ]);
+  }
+
+  function render(resetFocus) {
+    renderTabs();
+    renderConn();
+    var screen = $('screen');
+    screen.textContent = '';
+    var body;
+    if (state.detail) body = detailsScreen(state.detail);
+    else if (state.tab === 'browse') body = browseScreen();
+    else if (state.tab === 'search') body = searchScreen();
+    else if (state.tab === 'installed') body = installedScreen();
+    else if (state.tab === 'favourites') body = favouritesScreen();
+    else body = settingsScreen();
+    screen.appendChild(body);
+    if (state.dialog) return;
+    if (resetFocus === true) {
+      var mem = focusMemory[screenKey()];
+      if (!(mem && focusFid(mem))) focusFirst(state.detail ? '.btn.primary, .btn' : '.card, .key, .setting.focusable');
+    } else if (focused && !document.body.contains(focused)) {
+      var fid = focused.getAttribute('data-fid');
+      if (!focusFid(fid)) focusFirst();
+    }
+  }
+
+  function openDetails(entry, fromFid) {
+    state.detail = entry;
+    state.detailFrom = fromFid;
+    render(true);
+    if (inTizenBrew && entry.kind === 'standalone') {
+      refreshStandalone([entry]).then(function () { if (state.detail === entry) render(false); });
+    }
+  }
+  function goBack() {
+    if (state.dialog) { if (state.dialog.closable) closeDialog(); return; }
+    if (state.detail) {
+      var from = state.detailFrom;
+      state.detail = null;
+      render(false);
+      if (!(from && focusFid(from))) render(true);
+      return;
+    }
+    if (state.tab !== 'browse') { state.tab = 'browse'; render(true); return; }
+    if (inTizenBrew) confirmLeave();
+  }
+
+  /* ---------- dialogs ---------- */
+  function showDialog(spec) {
+    state.dialog = spec;
+    var ov = $('overlay');
+    ov.textContent = '';
+    var body = [h('h3', { text: spec.title })];
+    if (spec.steps) {
+      body.push(h('ul', { class: 'steps' }, spec.steps.map(function (s) { return h('li', { class: s.state || '', text: s.label }); })));
+    }
+    if (spec.message) body.push(h('div', { class: 'msg ' + (spec.tone || ''), text: spec.message }));
+    var buttons = (spec.buttons || []).map(function (b, i) {
+      return focusable('div', 'dlg:' + i, 'btn' + (i === 0 ? ' primary' : ''), b.onSelect, [b.label]);
+    });
+    if (buttons.length) body.push(h('div', { class: 'actions' }, buttons));
+    ov.appendChild(h('div', { class: 'dialog', role: 'dialog' }, body));
+    ov.hidden = false;
+    if (focused) focused.classList.remove('focused');
+    focused = null;
+    if (buttons.length) setFocus(buttons[0]);
+  }
+  function closeDialog() {
+    state.dialog = null;
+    $('overlay').hidden = true;
+    $('overlay').textContent = '';
+    render(false);
+    var mem = focusMemory[screenKey()];
+    if (!(mem && focusFid(mem))) focusFirst();
+  }
+  function toast(text) {
+    var t = $('toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  /* ---------- actions ---------- */
+  var ADD_STEPS = [
+    ['connect', 'Connecting to TizenBrew'],
+    ['check', 'Checking the package on jsDelivr'],
+    ['save', 'Saving it in TizenBrew'],
+    ['reload', 'Reloading TizenBrew’s module list'],
+    ['verify', 'Confirming it was added']
+  ];
+  function addModule(entry) {
+    var steps = ADD_STEPS.map(function (s) { return { id: s[0], label: s[1], state: '' }; });
+    var spec = { title: 'Adding ' + entry.name, steps: steps, closable: false, buttons: [] };
+    var mark = function (id) {
+      var seen = false;
+      steps.forEach(function (s) {
+        if (s.id === id) { s.state = 'active'; seen = true; } else if (!seen) s.state = 'done';
+      });
+      showDialog(spec);
+    };
+    showDialog(spec);
+    client.addModule(entry.moduleId, mark).then(function (res) {
+      steps.forEach(function (s) { s.state = 'done'; });
+      spec.message = res.already ? entry.name + ' was already in TizenBrew.' : entry.name + ' was added to TizenBrew (version ' + (res.module.version || '?') + ').';
+      spec.tone = 'success';
+      spec.closable = true;
+      spec.buttons = [
+        { label: 'Open now', onSelect: function () { closeDialog(); openModule(entry); } },
+        { label: 'Close', onSelect: closeDialog }
+      ];
+      state.conn = 'ok';
+      render(false);
+      showDialog(spec);
+    }, function (err) {
+      steps.forEach(function (s) { if (s.state === 'active') s.state = 'failed'; });
+      spec.message = err.message + ' Nothing was changed in TizenBrew.';
+      if (err.code === 'busy') spec.message = err.message;
+      spec.tone = 'error';
+      spec.closable = true;
+      spec.buttons = [
+        { label: 'Retry', onSelect: function () { addModule(entry); } },
+        { label: 'Close', onSelect: closeDialog }
+      ];
+      client.getModules(false).then(function () { render(false); }, function () {});
+      showDialog(spec);
+    });
+  }
+  function openModule(entry) {
+    store.set('lastOpened', { id: entry.id, name: entry.name, at: Date.now() });
+    showDialog({ title: 'Opening ' + entry.name + '…', message: 'To come back here later, leave the app and open TizenBrew again.', closable: false, buttons: [] });
+    client.launchModule(entry.moduleId).catch(function (err) {
+      showDialog({
+        title: 'Could not open ' + entry.name, message: err.message, tone: 'error', closable: true,
+        buttons: [{ label: 'Retry', onSelect: function () { openModule(entry); } }, { label: 'Close', onSelect: closeDialog }]
+      });
+    });
+  }
+  function openStandalone(entry) {
+    showDialog({ title: 'Opening ' + entry.name + '…', closable: false, buttons: [] });
+    client.openStandalone(entry.appId).then(function () {
+      showDialog({ title: entry.name + ' is opening', message: 'The TV is switching to ' + entry.name + '. TizenBrew keeps running in the background.', tone: 'success', closable: true, buttons: [{ label: 'Close', onSelect: closeDialog }] });
+    }, function (err) {
+      showDialog({
+        title: 'Could not open ' + entry.name, message: err.message, tone: 'error', closable: true,
+        buttons: [{ label: 'Retry', onSelect: function () { openStandalone(entry); } }, { label: 'Close', onSelect: closeDialog }]
+      });
+    });
+  }
+  function toggleAutolaunch(turnOn) {
+    var self = selfModuleId();
+    if (!self) return toast('Only available when the catalogue runs inside TizenBrew.');
+    showDialog({ title: turnOn ? 'Turning on…' : 'Turning off…', closable: false, buttons: [] });
+    client.currentAutoLaunch().then(function (current) {
+      var target;
+      if (turnOn) {
+        if (!Lib.sameModule(current, self)) store.set('prevAutolaunch', current);
+        target = self;
+      } else {
+        var prev = store.get('prevAutolaunch', '');
+        target = prev && !Lib.sameModule(prev, self) ? prev : '';
+      }
+      return client.setAutoLaunch(target).then(function () {
+        return new Promise(function (r) { setTimeout(r, 500); });
+      }).then(function () { return client.currentAutoLaunch(); }).then(function (after) {
+        state.autolaunch = after;
+        if (after !== target) throw new Error('TizenBrew did not save the setting.');
+        closeDialog();
+        toast(turnOn ? 'The catalogue will open when TizenBrew starts.' : (target ? 'Restored: TizenBrew opens ' + target + ' at start.' : 'TizenBrew will open its home screen at start.'));
+      });
+    }).catch(function (err) {
+      showDialog({ title: 'Could not change the setting', message: err.message, tone: 'error', closable: true,
+        buttons: [{ label: 'Retry', onSelect: function () { toggleAutolaunch(turnOn); } }, { label: 'Close', onSelect: closeDialog }] });
+    });
+  }
+  function confirmLeave() {
+    showDialog({
+      title: 'Leave the catalogue?', closable: true,
+      message: 'Go back to TizenBrew’s home screen.',
+      buttons: [
+        { label: 'TizenBrew home', onSelect: function () {
+          if (history.length > 1) history.back();
+          else showDialog({ title: 'Leave the catalogue?', message: 'There is no previous screen. Press Home on the remote to leave.', closable: true, buttons: [{ label: 'OK', onSelect: closeDialog }] });
+        } },
+        { label: 'Stay', onSelect: closeDialog }
+      ]
+    });
+  }
+
+  function reconnect(withToast) {
+    if (!inTizenBrew) return Promise.resolve();
+    state.conn = 'connecting';
+    renderConn();
+    return client.getModules(false).then(function () {
+      state.conn = 'ok';
+      return Promise.all([
+        refreshStandalone(),
+        client.currentAutoLaunch().then(function (a) { state.autolaunch = a; }, function () { state.autolaunch = null; })
+      ]);
+    }, function (err) {
+      state.conn = err.message;
+    }).then(function () {
+      if (!state.dialog) render(false);
+      else renderConn();
+      if (withToast) toast(state.conn === 'ok' ? 'Refreshed.' : 'Still not connected.');
+    });
+  }
+
+  /* ---------- keys ---------- */
+  window.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    var handled = true;
+    if (k === KEY.LEFT) move('left');
+    else if (k === KEY.RIGHT) move('right');
+    else if (k === KEY.UP) move('up');
+    else if (k === KEY.DOWN) move('down');
+    else if (k === KEY.ENTER) { if (focused && focused._onSelect) focused._onSelect(); }
+    else if (k === KEY.BACK || k === KEY.ESC) goBack();
+    else if (state.tab === 'search' && !state.detail && !state.dialog && k === KEY.BACKSPACE) setQuery(state.query.slice(0, -1));
+    else if (state.tab === 'search' && !state.detail && !state.dialog && e.key && e.key.length === 1 && /[a-z0-9 ]/i.test(e.key)) setQuery(state.query + e.key.toLowerCase());
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  // Coming back with the browser's Back (page restored from the back-forward cache): clear the
+  // "Opening..." dialog and re-read TizenBrew's state, since another app ran in between.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    state.dialog = null;
+    $('overlay').hidden = true;
+    client.socket = null;
+    reconnect(false).then(function () { render(true); });
+  });
+
+  window.TBCatalogueUI = { state: state, client: client };
+  render(true);
+  $('boot').hidden = true;
+  reconnect(false).then(function () { if (!state.dialog) render(false); });
+})();
+
+</script>
+</body>
+</html>

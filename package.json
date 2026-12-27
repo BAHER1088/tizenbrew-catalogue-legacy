@@ -1,0 +1,33 @@
+{
+  "name": "tizenbrew-catalogue-legacy",
+  "version": "1.0.1",
+  "description": "A remote-friendly catalogue of TV apps, adapted for older Tizen web engines. Based on App Catalogue v1.0.0.",
+  "packageType": "app",
+  "appName": "App Catalogue Legacy",
+  "appPath": "index.html",
+  "serviceFile": "service.js",
+  "keys": [
+    "MediaPlayPause",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop",
+    "MediaFastForward",
+    "MediaRewind",
+    "MediaTrackNext",
+    "MediaTrackPrevious",
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue",
+    "ChannelUp",
+    "ChannelDown"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "tizenbrew",
+    "tizen",
+    "samsung-tv",
+    "catalogue",
+    "launcher"
+  ]
+}
