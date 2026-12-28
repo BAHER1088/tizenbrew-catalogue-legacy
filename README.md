@@ -1,20 +1,44 @@
-# App Catalogue Legacy 1.1.0
+# App Catalogue Legacy 1.2.0
 
 Discover Samsung TV apps with a remote. Designed for Tizen 3.0 (2017, Chromium 47) and TizenBrew 2.0.5. This edition adapts [OpusLearning’s App Catalogue](https://github.com/OpusLearning/tizenbrew-catalogue/tree/v1.0.0) under the included MIT licence.
 
 ## Open on the TV
 
-In TizenBrew, open **Module Manager → Add GitHub Module**. Enter `BAHER1088/tizenbrew-catalogue-legacy@main` and select **App Catalogue Legacy** from Home. If you already use this module, fully close TizenBrew and reopen it. Look for **v1.1.0** in the header. The original and legacy catalogues use the same helper port, so close one before using the other.
+In TizenBrew, open **Module Manager → Add GitHub Module**. Enter `BAHER1088/tizenbrew-catalogue-legacy@main` and select **App Catalogue Legacy** from Home. If you already use this module, fully close TizenBrew and reopen it. Look for **v1.2.0** in the header. The original and legacy catalogues use the same helper port, so close one before using the other.
 
 Use the arrows and OK. Back returns to your previous card, then the filters. Select **العربية** for Arabic navigation and summaries. Detailed project notes remain in English.
 
 اختر العربية لتصفح الفئات وقراءة ملخصات التطبيقات. استخدم الأسهم للتنقل وزر الموافقة لعرض التفاصيل. تحتاج التطبيقات الموجودة في قسم التثبيت الخارجي إلى إعداد منفصل.
 
+## Add a web edition with the remote
+
+From the first row of cards, press **Up → Right → OK** to select **Remote**. Press **Down**, choose a card, press **OK** and choose **Add to TizenBrew**. Select **Open now** after the module is added. You can also open a linked guide under **PC setup**, use **View** to review the corresponding module and press **Back** to return to the guide.
+
+The eight shortcuts below use the existing TizenBrew module manager. They cover 11 of the 41 standalone guides. They run inside TizenBrew and leave Samsung Home unchanged. Adding them requires only the remote and an internet connection. Some apps require an account or depend on third-party services for playback. The other 30 guides have no linked module.
+
+من الصف الأول اضغط أعلى ثم يمين ثم موافق لاختيار **بالريموت**. اضغط لأسفل واختر التطبيق ثم **إضافة إلى تايزن برو**. تظهر هذه التطبيقات داخل تايزن برو فقط. قد تحتاج بعض التطبيقات إلى حساب أو خدمة خارجية للتشغيل.
+
+| Standalone guide | Open in TizenBrew | What changes |
+|---|---|---|
+| Free My TV | [Free My TV (Web)](https://github.com/droppedthemike/free-my-tv-tizenbrew) | Web edition. TV controls are experimental. |
+| Nuvio Lite | [Nuvio TV Lite](https://github.com/gbman54/nuvio-lite) | Experimental web edition. Newer helper scripts can prevent plugins and playback from working on older TVs. |
+| Stremio Lite | [Stremio Lite Auto](https://github.com/Ws3r211/stremio-lite-tizenbrew/tree/v3.1.8) | Earlier 3.1.8 launcher with runtime updates. Browser audio support is limited. |
+| Kick TV Lite | [Kick TV](https://github.com/matiasfmart/kick-tv) | Independent live client in Spanish. No chat or login. |
+| Nuvio TV | Nuvio TV Lite | Unofficial alternative with the limitations above. |
+| SmartTV Twitch 3 | [Twizen](https://www.npmjs.com/package/@jjg0/twizen) | Alternative Twitch client. |
+| Stremio Origin 3 | [Stremio Kai](https://github.com/ITzAkai/kai) | Alternative client with Arabic and English navigation. |
+| TizenTube Old | [Smartube](https://github.com/ripobh/smartube-tizen) | Alternative YouTube module in Portuguese. |
+| AniUltimatium and AniCouch | [My Anime](https://github.com/AllanCFE/my-anime-tizenbrew) | Alternative anime browser with different sources and features. |
+| Clean Launcher 3 | Free My TV (Web) | Alternative dashboard with shortcuts. |
+
+If an older version is pinned to a commit, replace just the catalogue module with the `@main` identifier above. Check the version in the header after restarting TizenBrew. A cached copy can take time to update.
+
 ## What the filters mean
 
-- **Modules (27)** lists projects designed for older Samsung TVs. Open a card to add that module with TizenBrew. Some need an account, a media server or another device.
+- **Modules (29)** lists projects designed for older Samsung TVs. Open a card to add that module with TizenBrew. Some need an account, a media server or another device.
+- **Remote (8)** is a shortcut to web editions and alternatives already counted in Modules and Try.
 - **PC setup (41)** contains separate apps with installation instructions. The catalogue can open recognised packages after installation. Some projects also support setup by phone.
-- **Try (11)** contains experimental modules. The retrieved entry scripts passed an ES5 syntax check. Server code, hosted sites, APIs and video codecs can still be incompatible.
+- **Try (13)** contains experimental modules. Their web entry scripts passed an ES5 syntax check. Testing on a real TV is still needed. Server code, hosted sites, APIs and video codecs can still be incompatible.
 - **Other (8)** keeps earlier listings for reference. They are unconfirmed on Tizen 3.0 or require different hardware. Search includes all groups. Topic filters include Modules and PC setup.
 - **Author tested** means the project reports a test on a 2017 set or Tizen 3.0. **Tizen 3 target** means the documentation or manifest targets the platform. Neither guarantees compatibility with a particular TV or a later build.
 
@@ -32,6 +56,8 @@ Snapshot checked 2026-12-27. The project links below provide the installation no
 
 | App and project | Use | Package or requirement |
 |---|---|---|
+| [Kick TV](https://github.com/matiasfmart/kick-tv) | Browse live Kick channels in Spanish without signing in. | GitHub `matiasfmart/kick-tv@main` |
+| [Stremio Lite Auto](https://github.com/Ws3r211/stremio-lite-tizenbrew/tree/v3.1.8) | Use the earlier web edition with browser video playback. | GitHub `Ws3r211/stremio-lite-tizenbrew@v3.1.8` |
 | [Stremio Kai](https://github.com/ITzAkai/kai) | Arabic and English Stremio client with a release calendar. | GitHub `ITzAkai/kai` |
 | [Twizen](https://www.npmjs.com/package/@jjg0/twizen) | Browse Twitch streams, channels and replays. | npm `@jjg0/twizen` |
 | [Sofa Browser](https://github.com/BenjaminBerman99/tizen3-sofa-browser) | Browse with bookmarks, a keyboard and video controls. | GitHub `BenjaminBerman99/tizen3-sofa-browser@v0.8.0` |
@@ -110,11 +136,13 @@ Snapshot checked 2026-12-27. The project links below provide the installation no
 
 | App and project | Use | Package or requirement |
 |---|---|---|
+| [Free My TV (Web)](https://github.com/droppedthemike/free-my-tv-tizenbrew) | Arrange shortcuts and widgets inside TizenBrew. | GitHub `droppedthemike/free-my-tv-tizenbrew` |
+| [Nuvio TV Lite](https://github.com/gbman54/nuvio-lite) | Browse a lightweight Nuvio library with the TV remote. | GitHub `gbman54/nuvio-lite@main` |
 | [TizenTubeKids](https://www.npmjs.com/package/@protguru/tizentubekids) | Set a daily viewing limit for YouTube. | npm `@protguru/tizentubekids` |
 | [Karaoke Music](https://github.com/UFO-CECH/tizen-karaoke) | Follow synced lyrics while watching music videos. | GitHub `UFO-CECH/tizen-karaoke` |
 | [Marten TV](https://www.npmjs.com/package/marten-tizenbrew) | Stream from your own Marten media server. | npm `marten-tizenbrew` |
 | [TV Browser](https://github.com/christianheidorn/tv-app) | Remote cursor, video finder and full-screen web playback. | GitHub `christianheidorn/tv-app` |
-| [Tamil News](https://github.com/5hanth/tamil-news-tv) | Read daily Tamil headlines with your remote. | GitHub `5hanth/tamil-news-tv` |
+| [Tamil News](https://github.com/5hanth/tamil-news-tv) | Read daily Tamil headlines with your remote. | GitHub `5hanth/tamil-news-tv@main` |
 | [Twitch Tizen](https://github.com/jodarell/twitch-tizen) | A separate Twitch player with live channel browsing. | GitHub `jodarell/twitch-tizen@1` |
 | [TizenRuTube](https://github.com/twoodsone-ship-it/tizen-rutube) | Browse Russian-language RuTube videos. | GitHub `twoodsone-ship-it/tizen-rutube` |
 | [Frigate Events](https://www.npmjs.com/package/tizenbrew-frigate-events) | Browse camera events from Home Assistant and Frigate. | npm `tizenbrew-frigate-events` |

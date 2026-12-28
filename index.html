@@ -184,7 +184,7 @@ h2 { font-size: 0.95rem; margin: 0.6rem 0 0.5rem; color: #aab3c5; font-weight: 6
 .lang {color:#93ddfc;}
 .collection-wrap {height:100%;}
 .chips {margin:0 -.08rem; flex-wrap:nowrap; justify-content:space-between;}
-.chip {padding:.28rem .49rem; margin:0; font-size:.665rem; white-space:nowrap;}
+.chip {padding:.28rem .35rem; margin:0; font-size:.65rem; white-space:nowrap;}
 .chip.active {background:#c2e8ff; color:#101928; border-color:#c2e8ff;}
 .chip.focused {color:#101928; background:#ffcc33;}
 .countline {font-size:.61rem; margin:.55rem .1rem .4rem; height:.94rem; color:#b7c9de;}
@@ -228,7 +228,7 @@ window.onerror = function (message, file, line) {
 </script>
 <div id="app">
   <header class="top">
-    <div class="brand">App Catalogue <small>v1.1.0</small></div>
+    <div class="brand">App Catalogue <small>v1.2.0</small></div>
     <nav class="tabs" id="tabs"></nav>
     <div class="conn" id="conn" aria-live="polite"></div>
   </header>
@@ -353,7 +353,7 @@ window.onerror = function (message, file, line) {
 </script>
 <script>
 /* Adapted from tizenbrew-catalogue v1.0.0. See LICENSE. */
-window.TBCAT_BUILD = {"version":"1.1.0"};
+window.TBCAT_BUILD = {"version":"1.2.0"};
 window.TBCAT_DATA = {
  "schema": 1,
  "checked": "2026-12-27",
@@ -436,6 +436,52 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The player targets Tizen 3.0 and Chromium 47."
+   }
+  },
+  {
+   "id": "kick-web",
+   "name": "Kick TV",
+   "category": "live",
+   "summary": "Browse live Kick channels in Spanish without signing in.",
+   "ar": "شاهد البث المباشر على كيك بواجهة إسبانية وبدون تسجيل الدخول.",
+   "description": "This independent Kick client uses the developer’s online service to find streams. It offers favourites and quality selection. Chat, clips and replays are unavailable.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/matiasfmart/kick-tv",
+    "licence": "See upstream project terms",
+    "package": "https://cdn.jsdelivr.net/gh/matiasfmart/kick-tv@main/package.json"
+   },
+   "version": "0.1.0",
+   "kind": "module",
+   "moduleId": "gh/matiasfmart/kick-tv@main",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "Designed for a 2017 MU6100 with Tizen 3.0 and TizenBrew 2.0.5. Search and playback depend on the online service."
+   }
+  },
+  {
+   "id": "stremio-web",
+   "name": "Stremio Lite Auto",
+   "category": "video",
+   "summary": "Use the earlier web edition with browser video playback.",
+   "ar": "نسخة الويب الأقدم من ستريميو لايت. قد لا تعمل بعض مسارات الصوت.",
+   "description": "This unofficial client starts a local service that can download newer runtime versions. The catalogue selects the 3.1.8 launcher. Use your own account and authorised media.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/Ws3r211/stremio-lite-tizenbrew/tree/v3.1.8",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/Ws3r211/stremio-lite-tizenbrew@v3.1.8/package.json"
+   },
+   "version": "3.1.8",
+   "kind": "module",
+   "moduleId": "gh/Ws3r211/stremio-lite-tizenbrew@v3.1.8",
+   "addable": true,
+   "group": "modules",
+   "compatibility": {
+    "status": "pending",
+    "note": "The legacy module targets Tizen 3.0. HTML5 playback can limit audio tracks and codecs. The newer standalone edition uses Samsung’s native player."
    }
   },
   {
@@ -1014,6 +1060,52 @@ window.TBCAT_DATA = {
    }
   },
   {
+   "id": "free-web",
+   "name": "Free My TV (Web)",
+   "category": "home",
+   "summary": "Arrange shortcuts and widgets inside TizenBrew.",
+   "ar": "رتّب الاختصارات والأدوات داخل تايزن برو. تبقى واجهة سامسونج كما هي.",
+   "description": "Open Free My TV from TizenBrew to see your dashboard. Samsung Home stays unchanged. Some shortcuts and TV controls depend on the permissions available in the web version.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/droppedthemike/free-my-tv-tizenbrew",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/droppedthemike/free-my-tv-tizenbrew/package.json"
+   },
+   "version": "1.5.0",
+   "kind": "module",
+   "moduleId": "gh/droppedthemike/free-my-tv-tizenbrew",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The web build passed an ES5 syntax check. Support for individual Samsung controls on Tizen 3.0 is unconfirmed."
+   }
+  },
+  {
+   "id": "nuvio-web",
+   "name": "Nuvio TV Lite",
+   "category": "video",
+   "summary": "Browse a lightweight Nuvio library with the TV remote.",
+   "ar": "تصفّح مكتبة نوفيو بالريموت. قد لا تعمل الإضافات وتشغيل الفيديو.",
+   "description": "An unofficial Nuvio client. Its helper downloads and starts network services on the TV for media and plugins. Use a trusted network and authorised sources. Some features may require an account.",
+   "prerequisites": [],
+   "source": {
+    "repo": "https://github.com/gbman54/nuvio-lite",
+    "licence": "MIT",
+    "package": "https://cdn.jsdelivr.net/gh/gbman54/nuvio-lite@main/package.json"
+   },
+   "version": "1.0.0",
+   "kind": "module",
+   "moduleId": "gh/gbman54/nuvio-lite@main",
+   "addable": true,
+   "group": "trial",
+   "compatibility": {
+    "status": "trial",
+    "note": "The interface targets Chromium 47. Some helper files use newer JavaScript than the TV service supports. Direct browsing may work even if plugins or playback fail."
+   }
+  },
+  {
    "id": "kids",
    "name": "TizenTubeKids",
    "category": "video",
@@ -1116,11 +1208,11 @@ window.TBCAT_DATA = {
    "source": {
     "repo": "https://github.com/5hanth/tamil-news-tv",
     "licence": "MIT",
-    "package": "https://cdn.jsdelivr.net/gh/5hanth/tamil-news-tv/package.json"
+    "package": "https://cdn.jsdelivr.net/gh/5hanth/tamil-news-tv@main/package.json"
    },
    "version": "0.1.0",
    "kind": "module",
-   "moduleId": "gh/5hanth/tamil-news-tv",
+   "moduleId": "gh/5hanth/tamil-news-tv@main",
    "addable": true,
    "group": "trial",
    "compatibility": {
@@ -1431,7 +1523,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "verified",
     "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "twizen",
+   "sameProject": false
   },
   {
    "id": "kick-lite",
@@ -1454,7 +1548,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
-   }
+   },
+   "webOption": "kick-web",
+   "sameProject": false
   },
   {
    "id": "stremio-lite",
@@ -1477,7 +1573,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
-   }
+   },
+   "webOption": "stremio-web",
+   "sameProject": true
   },
   {
    "id": "nuvio",
@@ -1500,7 +1598,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
-   }
+   },
+   "webOption": "nuvio-web",
+   "sameProject": false
   },
   {
    "id": "nuvio3",
@@ -1524,7 +1624,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "nuvio-web",
+   "sameProject": true
   },
   {
    "id": "origin",
@@ -1548,7 +1650,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "kai",
+   "sameProject": false
   },
   {
    "id": "youtube-old",
@@ -1571,7 +1675,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
-   }
+   },
+   "webOption": "smartube",
+   "sameProject": false
   },
   {
    "id": "bili",
@@ -1785,7 +1891,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "my-anime",
+   "sameProject": false
   },
   {
    "id": "anicouch",
@@ -1809,7 +1917,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The TV manifest requires Tizen 3.0 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "my-anime",
+   "sameProject": false
   },
   {
    "id": "yomi",
@@ -2068,7 +2178,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The TV manifest requires Tizen 2.3 or later. Check the build and TV features before installing."
-   }
+   },
+   "webOption": "free-web",
+   "sameProject": true
   },
   {
    "id": "rewind",
@@ -2114,7 +2226,9 @@ window.TBCAT_DATA = {
    "compatibility": {
     "status": "pending",
     "note": "The project lists support for 2017 models or Tizen 3.0. Follow the legacy instructions where available."
-   }
+   },
+   "webOption": "free-web",
+   "sameProject": false
   },
   {
    "id": "ying",
@@ -2445,6 +2559,16 @@ window.TBCAT_DATA = {
    "ar": "المشروع الأصلي. ابحث عن نسخة شياكي تي في",
    "group": "reference"
   }
+ ],
+ "remote": [
+  "kick-web",
+  "stremio-web",
+  "free-web",
+  "nuvio-web",
+  "kai",
+  "twizen",
+  "smartube",
+  "my-anime"
  ]
 };
 </script>
@@ -2728,6 +2852,8 @@ window.TBCAT_DATA = {
   }
   var CAT_NAME = {};
   DATA.categories.forEach(function (c) { CAT_NAME[c.id] = c.name; });
+  var byId = {};
+  DATA.apps.forEach(function (a) { byId[a.id] = a; });
   var TYPE_LABEL = {module:'Module', standalone:'PC setup', guide:'PC guide', unavailable:'Unavailable'};
   var STATUS_LABEL = {
     verified: ['Author tested', 'ok'],
@@ -2749,6 +2875,7 @@ window.TBCAT_DATA = {
     category: 'modules',
     query: '',
     detail: null,          // entry being shown in details
+    parentGuide: null,
     detailFrom: null,      // focus id to return to
     favs: store.get('favs', []),
     standalone: {},        // appId -> {installed, running} | {error}
@@ -2904,6 +3031,7 @@ window.TBCAT_DATA = {
       var s = STATUS_LABEL[entry.compatibility.status];
       out.push(h('span', { class: 'badge ' + s[1], text: tr(s[0]) }));
     }
+    if (entry.webOption) out.push(h('span', {class:'badge ok', text:tr(entry.sameProject ? 'Web edition' : 'Alternative')}));
     if (isFav(entry.id)) out.push(h('span', { class: 'badge star', text: tr('★ Favourite') }));
     return out;
   }
@@ -2927,7 +3055,7 @@ window.TBCAT_DATA = {
 
   var translations = {
     'Browse':'تصفح','Search':'بحث','Installed':'المثبتة','Favourites':'المفضلة','Settings':'الإعدادات','Offline guide':'دليل بدون اتصال','Connected':'متصل',
-    'Modules':'الوحدات','PC setup':'تثبيت خارجي','PC guide':'دليل التثبيت','Try':'تجريبي','Other':'أخرى',
+    'Modules':'الوحدات','Remote':'بالريموت','Web edition':'نسخة ويب','Alternative':'بديل','View ':'عرض ','PC setup':'تثبيت خارجي','PC guide':'دليل التثبيت','Try':'تجريبي','Other':'أخرى',
     'Video':'فيديو','Live TV':'بث مباشر','Media':'وسائط','Web':'الويب','Home':'واجهات','Games':'ألعاب','Tools':'أدوات','Cast':'مشاركة',
     'Tizen 3 target':'مصمم لتايزن ٣','Author tested':'جرّبه المطوّر','Experimental':'تجريبي','Unconfirmed':'غير مؤكد','Incompatible':'غير متوافق',
     'Module':'وحدة','Add to TizenBrew':'إضافة إلى تايزن برو','Added':'تمت الإضافة','Added, not loading':'تعذر الفتح','Open':'فتح','Back':'رجوع',
@@ -2949,6 +3077,7 @@ window.TBCAT_DATA = {
     TABS.forEach(function (t) {
       tabs.appendChild(focusable('div', 'tab:' + t.id, 'tab' + (state.tab === t.id && !state.detail ? ' active' : ''), function () {
         state.detail = null;
+        state.parentGuide = null;
         state.tab = t.id;
         render(true);
         if (t.id === 'installed') checkApps();
@@ -2972,7 +3101,7 @@ window.TBCAT_DATA = {
   }
 
   function browseScreen() {
-    var cats = [{id:'modules',name:'Modules'}, {id:'pc',name:'PC setup'}].concat(DATA.categories, [{id:'trial',name:'Try'},{id:'reference',name:'Other'}]);
+    var cats = [{id:'modules',name:'Modules'}, {id:'remote',name:'Remote'}, {id:'pc',name:'PC setup'}].concat(DATA.categories, [{id:'trial',name:'Try'},{id:'reference',name:'Other'}]);
     var chips = h('div', { class:'chips' }, cats.map(function (c) {
       return focusable('div', 'chip:' + c.id, 'chip' + (state.category === c.id ? ' active' : ''), function () {
         state.category = c.id;
@@ -2980,12 +3109,15 @@ window.TBCAT_DATA = {
         focusFid('chip:' + c.id);
       }, [tr(c.name)]);
     }));
-    var entries = DATA.apps.filter(function (a) {
+    var entries = state.category === 'remote' ? DATA.remote.map(function (id) {
+      return byId[id];
+    }) : DATA.apps.filter(function (a) {
       return a.group === state.category || ((a.group === 'modules' || a.group === 'pc') && a.category === state.category);
     });
     var legend = {
       modules:['Add from the TV  ·  Check each app’s requirements','تثبيت من التلفزيون  ·  راجع متطلبات كل تطبيق'],
-      pc:['Separate installation  ·  Open a guide for setup steps','تثبيت خارجي  ·  افتح دليل التطبيق لمعرفة الخطوات'],
+      remote:['Web editions and alternatives  ·  Add with the remote and open inside TizenBrew','نسخ ويب وبدائل  ·  أضف بالريموت وافتح داخل تايزن برو'],
+      pc:['Separate TV apps  ·  Look for a web edition or alternative to add with your remote','تطبيقات مستقلة  ·  ابحث عن نسخة ويب أو بديل للتثبيت بالريموت'],
       trial:['Experimental  ·  Startup scripts checked, TV support unknown','وحدات تجريبية  ·  التوافق مع التلفزيون غير مؤكد'],
       reference:['Earlier listings  ·  Unconfirmed or incompatible with Tizen 3.0','تطبيقات سابقة  ·  غير متوافقة أو غير مؤكدة على تايزن ٣']
     };
@@ -3174,6 +3306,12 @@ window.TBCAT_DATA = {
     } else {
       notes.push(h('div', { class: 'note warn', text: entry.install }));
     }
+    var option = byId[entry.webOption];
+    if (option && option.addable && option.kind === 'module') {
+      actions.push(focusable('div', 'act:edition', 'btn primary', function () {
+        openDetails(option, state.detailFrom, entry);
+      }, [tr('View ') + option.name]));
+    }
     if (!entry.external) actions.push(focusable('div', 'act:fav', 'btn', function () { toggleFav(entry); render(false); focusFid('act:fav'); }, [tr(isFav(entry.id) ? '★ Remove from Favourites' : '☆ Add to Favourites')]));
     actions.push(focusable('div', 'act:back', 'btn', function () { goBack(); }, [tr('Back')]));
 
@@ -3237,9 +3375,11 @@ window.TBCAT_DATA = {
     }
   }
 
-  function openDetails(entry, fromFid) {
+  function openDetails(entry, fromFid, parentGuide) {
+    state.parentGuide = parentGuide || null;
     state.detail = entry;
     state.detailFrom = fromFid;
+    if (entry.webOption || DATA.remote.indexOf(entry.id) !== -1) delete focusMemory[screenKey()];
     render(true);
     if (inTizenBrew && entry.kind === 'standalone') {
       refreshStandalone([entry]).then(function () { if (state.detail === entry) render(false); });
@@ -3248,6 +3388,11 @@ window.TBCAT_DATA = {
   function goBack() {
     if (state.dialog) { if (state.dialog.closable) closeDialog(); return; }
     if (state.detail) {
+      if (state.parentGuide) {
+        openDetails(state.parentGuide, state.detailFrom);
+        focusFid('act:edition');
+        return;
+      }
       var from = state.detailFrom;
       state.detail = null;
       render(false);

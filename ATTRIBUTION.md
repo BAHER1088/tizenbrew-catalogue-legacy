@@ -24,3 +24,12 @@ App names belong to their owners. Listing an app here is not an endorsement by i
 ## Expanded directory
 
 The [directory in the README](README.md#directory) links to the source for each additional entry. Each app retains its own terms. The catalogue contains original summaries and package identifiers. App code and media are not bundled.
+
+## Web editions and alternatives
+
+The [remote guide](README.md#add-a-web-edition-with-the-remote) distinguishes web editions from independent alternatives. The following modules are loaded directly from their publishers.
+
+- [Free My TV (Web)](https://github.com/droppedthemike/free-my-tv-tizenbrew) · MIT
+- [Kick TV](https://github.com/matiasfmart/kick-tv) · See upstream project terms
+- [Nuvio TV Lite](https://github.com/gbman54/nuvio-lite) · MIT
+- [Stremio Lite Auto](https://github.com/Ws3r211/stremio-lite-tizenbrew/tree/v3.1.8) · MIT

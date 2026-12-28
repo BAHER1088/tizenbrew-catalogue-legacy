@@ -1,7 +1,7 @@
 {
   "name": "tizenbrew-catalogue-legacy",
-  "version": "1.1.0",
-  "description": "Browse TizenBrew modules and Samsung TV setup guides for Tizen 3.0. English and Arabic navigation.",
+  "version": "1.2.0",
+  "description": "Browse TizenBrew modules, remote-only web editions and Samsung TV setup guides for Tizen 3.0 in English and Arabic.",
   "packageType": "app",
   "appName": "App Catalogue Legacy",
   "appPath": "index.html",
